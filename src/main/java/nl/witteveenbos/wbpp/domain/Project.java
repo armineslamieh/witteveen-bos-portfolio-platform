@@ -1,6 +1,7 @@
 package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import nl.witteveenbos.wbpp.util.ProjectCodeGenerator;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -20,19 +21,21 @@ public class Project {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull
     @Column(nullable = false, unique = true)
     private Integer code;
 
+    @NotNull
     @Column(nullable = false)
     private String name;
 
     @Column(name = "short_name", length = 50)
     private String shortName;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(length = 500)
     private String description;
 
-    @Column(name = "complexity_description", columnDefinition = "TEXT")
+    @Column(name = "complexity_description", length = 500)
     private String complexityDescription;
 
     @Enumerated(EnumType.STRING)
@@ -40,6 +43,7 @@ public class Project {
     private ComplexityRating complexityRating;
 
     @Enumerated(EnumType.STRING)
+    @NotNull
     @Column(nullable = false)
     private Phase phase = Phase.NEW_REQUEST;
 
@@ -59,9 +63,9 @@ public class Project {
 
     @ManyToMany
     @JoinTable(
-        name = "project_members",
-        joinColumns = @JoinColumn(name = "project_id"),
-        inverseJoinColumns = @JoinColumn(name = "user_id")
+            name = "project_members",
+            joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private List<User> teamMembers = new ArrayList<>();
 
@@ -99,75 +103,186 @@ public class Project {
 
     // ── Constructors ───────────────────────────────────────
 
-    public Project() {}
+    public Project() {
+    }
 
     // ── Getters and Setters ────────────────────────────────
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public Integer getCode() { return code; }
-    public void setCode(Integer code) { this.code = code; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public Integer getCode() {
+        return code;
+    }
 
-    public String getShortName() { return shortName; }
-    public void setShortName(String shortName) { this.shortName = shortName; }
+    public void setCode(Integer code) {
+        this.code = code;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getName() {
+        return name;
+    }
 
-    public String getComplexityDescription() { return complexityDescription; }
-    public void setComplexityDescription(String complexityDescription) { this.complexityDescription = complexityDescription; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public ComplexityRating getComplexityRating() { return complexityRating; }
-    public void setComplexityRating(ComplexityRating complexityRating) { this.complexityRating = complexityRating; }
+    public String getShortName() {
+        return shortName;
+    }
 
-    public Phase getPhase() { return phase; }
-    public void setPhase(Phase phase) { this.phase = phase; }
+    public void setShortName(String shortName) {
+        this.shortName = shortName;
+    }
 
-    public ProjectType getProjectType() { return projectType; }
-    public void setProjectType(ProjectType projectType) { this.projectType = projectType; }
+    public String getDescription() {
+        return description;
+    }
 
-    public String getCountry() { return country; }
-    public void setCountry(String country) { this.country = country; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-    public Client getClient() { return client; }
-    public void setClient(Client client) { this.client = client; }
+    public String getComplexityDescription() {
+        return complexityDescription;
+    }
 
-    public User getLead() { return lead; }
-    public void setLead(User lead) { this.lead = lead; }
+    public void setComplexityDescription(String complexityDescription) {
+        this.complexityDescription = complexityDescription;
+    }
 
-    public List<User> getTeamMembers() { return teamMembers; }
-    public void setTeamMembers(List<User> teamMembers) { this.teamMembers = teamMembers; }
+    public ComplexityRating getComplexityRating() {
+        return complexityRating;
+    }
 
-    public List<ProjectTask> getTasks() { return tasks; }
-    public void setTasks(List<ProjectTask> tasks) { this.tasks = tasks; }
+    public void setComplexityRating(ComplexityRating complexityRating) {
+        this.complexityRating = complexityRating;
+    }
 
-    public List<UpdateLog> getLogs() { return logs; }
-    public void setLogs(List<UpdateLog> logs) { this.logs = logs; }
+    public Phase getPhase() {
+        return phase;
+    }
 
-    public List<ClosureChecklistItem> getClosureChecklist() { return closureChecklist; }
-    public void setClosureChecklist(List<ClosureChecklistItem> closureChecklist) { this.closureChecklist = closureChecklist; }
+    public void setPhase(Phase phase) {
+        this.phase = phase;
+    }
 
-    public BigDecimal getBudget() { return budget; }
-    public void setBudget(BigDecimal budget) { this.budget = budget; }
+    public ProjectType getProjectType() {
+        return projectType;
+    }
 
-    public BigDecimal getBudgetSpent() { return budgetSpent; }
-    public void setBudgetSpent(BigDecimal budgetSpent) { this.budgetSpent = budgetSpent; }
+    public void setProjectType(ProjectType projectType) {
+        this.projectType = projectType;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getCountry() {
+        return country;
+    }
 
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public void setCountry(String country) {
+        this.country = country;
+    }
 
-    public LocalDateTime getClosedAt() { return closedAt; }
-    public void setClosedAt(LocalDateTime closedAt) { this.closedAt = closedAt; }
+    public Client getClient() {
+        return client;
+    }
 
-    public User getClosedBy() { return closedBy; }
-    public void setClosedBy(User closedBy) { this.closedBy = closedBy; }
+    public void setClient(Client client) {
+        this.client = client;
+    }
+
+    public User getLead() {
+        return lead;
+    }
+
+    public void setLead(User lead) {
+        this.lead = lead;
+    }
+
+    public List<User> getTeamMembers() {
+        return teamMembers;
+    }
+
+    public void setTeamMembers(List<User> teamMembers) {
+        this.teamMembers = teamMembers;
+    }
+
+    public List<ProjectTask> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<ProjectTask> tasks) {
+        this.tasks = tasks;
+    }
+
+    public List<UpdateLog> getLogs() {
+        return logs;
+    }
+
+    public void setLogs(List<UpdateLog> logs) {
+        this.logs = logs;
+    }
+
+    public List<ClosureChecklistItem> getClosureChecklist() {
+        return closureChecklist;
+    }
+
+    public void setClosureChecklist(List<ClosureChecklistItem> closureChecklist) {
+        this.closureChecklist = closureChecklist;
+    }
+
+    public BigDecimal getBudget() {
+        return budget;
+    }
+
+    public void setBudget(BigDecimal budget) {
+        this.budget = budget;
+    }
+
+    public BigDecimal getBudgetSpent() {
+        return budgetSpent;
+    }
+
+    public void setBudgetSpent(BigDecimal budgetSpent) {
+        this.budgetSpent = budgetSpent;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getClosedAt() {
+        return closedAt;
+    }
+
+    public void setClosedAt(LocalDateTime closedAt) {
+        this.closedAt = closedAt;
+    }
+
+    public User getClosedBy() {
+        return closedBy;
+    }
+
+    public void setClosedBy(User closedBy) {
+        this.closedBy = closedBy;
+    }
 
     // ── Auto-generation ─────────────────────────────────────
 
@@ -190,11 +305,8 @@ public class Project {
 
     public boolean isAllChecklistDone() {
         return !closureChecklist.isEmpty()
-            && closureChecklist.stream().allMatch(ClosureChecklistItem::isChecked);
+                && closureChecklist.stream().allMatch(ClosureChecklistItem::isChecked);
     }
 
-    public enum ProjectType {
-        COMPLEX,
-        NON_COMPLEX
-    }
+
 }
