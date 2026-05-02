@@ -1,6 +1,7 @@
 package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "users")
@@ -10,22 +11,28 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull
     @Column(nullable = false, unique = true)
     private String username;
 
+    @NotNull
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
+    @NotNull
     @Column(nullable = false, unique = true)
     private String email;
 
+    @NotNull
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
+    @NotNull
     @Column(nullable = false)
     private UserRole role = UserRole.PROJECT_LEADER;
 
+    @NotNull
     @Column(nullable = false)
     private boolean active = true;
 
@@ -56,9 +63,4 @@ public class User {
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
 
-    public enum UserRole {
-        PROJECT_LEADER,
-        DIRECTOR,
-        TEAM_MEMBER
-    }
 }

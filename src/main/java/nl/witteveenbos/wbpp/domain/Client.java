@@ -1,6 +1,7 @@
 package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "clients")
@@ -10,6 +11,7 @@ public class Client {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull
     @Column(nullable = false)
     private String name;
 
@@ -20,7 +22,7 @@ public class Client {
 
     public Client() {}
 
-    // ── Getters and Setters ────────────────────────────────
+    // ── Getters and Setters ───────────────────────────────
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
