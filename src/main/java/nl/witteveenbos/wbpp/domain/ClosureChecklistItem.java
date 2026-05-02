@@ -1,6 +1,7 @@
 package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "closure_checklist")
@@ -11,6 +12,7 @@ public class ClosureChecklistItem {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @NotNull
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 

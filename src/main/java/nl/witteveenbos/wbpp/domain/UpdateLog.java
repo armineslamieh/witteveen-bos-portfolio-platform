@@ -1,6 +1,7 @@
 package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -16,13 +17,16 @@ public class UpdateLog {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @NotNull
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @NotNull
     @JoinColumn(name = "author_id", nullable = false)
     private User author;
 
+    @NotNull
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
