@@ -307,6 +307,4 @@ public class Project {
         return !closureChecklist.isEmpty()
                 && closureChecklist.stream().allMatch(ClosureChecklistItem::isChecked);
     }
-
-
 }
