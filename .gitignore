@@ -1,77 +1,33 @@
-.idea
-
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-Icon
-__MACOSX/
-
-# Windows
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
-*.lnk
-
-# Dependencies
-node_modules/
+# Logs
+logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
+lerna-debug.log*
 
-# Build / Dist
-dist/
-build/
-coverage/
-.nyc_output/
+frontend/node_modules
+dist
+dist-ssr
+*.local
 
-# TypeScript
-*.tsbuildinfo
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# Next.js / Vite / etc.
-.next/
-out/
-.vite/
-.cache/
-vite.config.ts.timestamp*
+/frontend/node_modules
+/.idea
 
-# Logs
-logs/
-*.log
-*.log.*
-log.txt
-npm-debug.log*
-debug.log*
-error.log*
 
-# Temporary files
-.tmp/
-temp/
-*.tmp
-*.bak
-*.swp
-
-# Backup files
-*.bak
-*.backup
-
-# Environment variables
 .env
-.env.*
-!.env.example  # Keep a safe example file
-
-# Configs containing secrets
-*.key
-*.pem
-*.crt
-
-# JetBrains / IntelliJ / WebStorm / PyCharm
-.idea/
-*.iml
-out/
-**/logs/
+.env.local
+.env.development
+.env.production
