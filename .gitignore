@@ -29,6 +29,9 @@ dist/
 build/
 coverage/
 .nyc_output/
+*.jar
+*.war
+target/
 
 # TypeScript
 *.tsbuildinfo
