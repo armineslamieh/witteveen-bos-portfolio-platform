@@ -56,14 +56,9 @@ temp/
 *.bak
 *.swp
 
-# SQLite database
-*.sqlite
-*.sqlite3
+# Database
 *.db
-
-# Sequelize migrations / temp files
-migrations/*.js.map
-seeders/*.js.map
+*.sqlite
 
 # Backup files
 *.bak
@@ -72,7 +67,8 @@ seeders/*.js.map
 # Environment variables
 .env
 .env.*
-!.env.example  # Keep a safe example file
+*.properties.local
+application-local.yml
 
 # Configs containing secrets
 *.key
@@ -84,3 +80,19 @@ seeders/*.js.map
 *.iml
 out/
 **/logs/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+*.sublime-*
+
+# Docker
+docker-compose.override.yml
+.docker/
+
+# Maven
+.m2/
+*.class
+*.classpath
