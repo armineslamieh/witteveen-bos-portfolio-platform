@@ -9,7 +9,7 @@ const ComplexityRating = ({ selected, onChange }: Props) => {
     return (
         <div className="flex flex-col gap-2">
 
-            {/* label */}
+
             <label
                 style={{ letterSpacing: "1.54px" }}
                 className="text-[11px] font-bold text-[#3B4A57] uppercase"
@@ -17,7 +17,7 @@ const ComplexityRating = ({ selected, onChange }: Props) => {
                 Complexity Rating <span className="text-red-500">*</span>
             </label>
 
-            {/* cards */}
+
             <div className="flex gap-3">
                 {options.map((option) => (
                     <div

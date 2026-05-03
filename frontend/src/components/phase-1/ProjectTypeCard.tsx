@@ -28,7 +28,7 @@ const ProjectTypeCard = ({ selected, onChange }: Props) => {
     return (
         <div className="flex flex-col gap-2">
 
-            {/* label */}
+
             <label
                 style={{ letterSpacing: "1.54px" }}
                 className="text-[11px] font-bold text-[#3B4A57] uppercase"
@@ -36,7 +36,7 @@ const ProjectTypeCard = ({ selected, onChange }: Props) => {
                 Project Type <span className="text-red-500">*</span>
             </label>
 
-            {/* cards */}
+
             <div className="flex gap-5 w-full justify-between max-md:flex-col">
                 {options.map((option) => (
                     <div
@@ -48,7 +48,7 @@ const ProjectTypeCard = ({ selected, onChange }: Props) => {
                             : "border-border bg-white"
                         }`}
                     >
-                        {/* checkmark */}
+
                         {selected === option.value && (
                             <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-accent flex items-center justify-center">
                                 <Check size={16} color="white" />

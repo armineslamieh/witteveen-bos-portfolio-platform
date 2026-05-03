@@ -11,7 +11,7 @@ const FormInput = ({ label, value, onChange, placeholder, required, className }:
     return (
         <div className="flex flex-col gap-1">
 
-            {/* label */}
+
             <label
                 style={{ letterSpacing: "1.54px" }}
                 className="text-[11px] font-bold text-[#3B4A57] uppercase"
@@ -19,7 +19,7 @@ const FormInput = ({ label, value, onChange, placeholder, required, className }:
                 {label} {required && <span className="text-red-500">*</span>}
             </label>
 
-            {/* input */}
+
             <input
                 type="text"
                 value={value}

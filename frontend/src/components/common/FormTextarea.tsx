@@ -12,7 +12,7 @@ const FormTextarea = ({ label, value, onChange, placeholder, required, className
     return (
         <div className={`flex flex-col gap-1 ${className}`}>
 
-            {/* label */}
+
             <label
                 style={{ letterSpacing: "1.54px" }}
                 className="text-[11px] font-bold text-[#3B4A57] uppercase"
@@ -20,7 +20,7 @@ const FormTextarea = ({ label, value, onChange, placeholder, required, className
                 {label} {required && <span className="text-red-500">*</span>}
             </label>
 
-            {/* textarea */}
+
             <textarea
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

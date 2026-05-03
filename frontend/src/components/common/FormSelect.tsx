@@ -20,7 +20,7 @@ const FormSelect = ({ label, value, onChange, options, placeholder, required }: 
     return (
         <div className="flex flex-col gap-1 flex-1">
 
-            {/* label */}
+
             <label
                 style={{ letterSpacing: "1.54px" }}
                 className="text-[11px] font-bold text-[#3B4A57] uppercase"
@@ -28,7 +28,7 @@ const FormSelect = ({ label, value, onChange, options, placeholder, required }: 
                 {label} {required && <span className="text-red-500">*</span>}
             </label>
 
-            {/* select wrapper */}
+
             <div className="relative">
                 <select
                     value={value}
@@ -47,7 +47,7 @@ const FormSelect = ({ label, value, onChange, options, placeholder, required }: 
                     ))}
                 </select>
 
-                {/* icon */}
+
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                     <ChevronDown size={18} color="#3B4A57" />
                 </div>
