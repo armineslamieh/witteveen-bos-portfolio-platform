@@ -39,7 +39,7 @@ public class Project {
     private String complexityDescription;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "complexity_rating")
+    @Column(name = "complexity_rating", length = 20)
     private ComplexityRating complexityRating;
 
     @Enumerated(EnumType.STRING)
@@ -51,6 +51,7 @@ public class Project {
     @Column(name = "project_type")
     private ProjectType projectType;
 
+    @Column( length = 100)
     private String country;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -61,13 +62,9 @@ public class Project {
     @JoinColumn(name = "lead_user_id")
     private User lead;
 
-    @ManyToMany
-    @JoinTable(
-            name = "project_members",
-            joinColumns = @JoinColumn(name = "project_id"),
-            inverseJoinColumns = @JoinColumn(name = "user_id")
-    )
-    private List<User> teamMembers = new ArrayList<>();
+    // Replaces the old silent @ManyToMany — member_role is now accessible
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProjectMember> members = new ArrayList<>();
 
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt DESC")
@@ -103,188 +100,83 @@ public class Project {
 
     // ── Constructors ───────────────────────────────────────
 
-    public Project() {
-    }
+    public Project() {}
 
     // ── Getters and Setters ────────────────────────────────
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Integer getCode() { return code; }
+    public void setCode(Integer code) { this.code = code; }
 
-    public Integer getCode() {
-        return code;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setCode(Integer code) {
-        this.code = code;
-    }
+    public String getShortName() { return shortName; }
+    public void setShortName(String shortName) { this.shortName = shortName; }
 
-    public String getName() {
-        return name;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getShortName() {
-        return shortName;
-    }
-
-    public void setShortName(String shortName) {
-        this.shortName = shortName;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getComplexityDescription() {
-        return complexityDescription;
-    }
-
+    public String getComplexityDescription() { return complexityDescription; }
     public void setComplexityDescription(String complexityDescription) {
         this.complexityDescription = complexityDescription;
     }
 
-    public ComplexityRating getComplexityRating() {
-        return complexityRating;
-    }
-
+    public ComplexityRating getComplexityRating() { return complexityRating; }
     public void setComplexityRating(ComplexityRating complexityRating) {
         this.complexityRating = complexityRating;
     }
 
-    public Phase getPhase() {
-        return phase;
-    }
+    public Phase getPhase() { return phase; }
+    public void setPhase(Phase phase) { this.phase = phase; }
 
-    public void setPhase(Phase phase) {
-        this.phase = phase;
-    }
+    public ProjectType getProjectType() { return projectType; }
+    public void setProjectType(ProjectType projectType) { this.projectType = projectType; }
 
-    public ProjectType getProjectType() {
-        return projectType;
-    }
+    public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
 
-    public void setProjectType(ProjectType projectType) {
-        this.projectType = projectType;
-    }
+    public Client getClient() { return client; }
+    public void setClient(Client client) { this.client = client; }
 
-    public String getCountry() {
-        return country;
-    }
+    public User getLead() { return lead; }
+    public void setLead(User lead) { this.lead = lead; }
 
-    public void setCountry(String country) {
-        this.country = country;
-    }
+    public List<ProjectMember> getMembers() { return members; }
+    public void setMembers(List<ProjectMember> members) { this.members = members; }
 
-    public Client getClient() {
-        return client;
-    }
+    public List<ProjectTask> getTasks() { return tasks; }
+    public void setTasks(List<ProjectTask> tasks) { this.tasks = tasks; }
 
-    public void setClient(Client client) {
-        this.client = client;
-    }
+    public List<UpdateLog> getLogs() { return logs; }
+    public void setLogs(List<UpdateLog> logs) { this.logs = logs; }
 
-    public User getLead() {
-        return lead;
-    }
-
-    public void setLead(User lead) {
-        this.lead = lead;
-    }
-
-    public List<User> getTeamMembers() {
-        return teamMembers;
-    }
-
-    public void setTeamMembers(List<User> teamMembers) {
-        this.teamMembers = teamMembers;
-    }
-
-    public List<ProjectTask> getTasks() {
-        return tasks;
-    }
-
-    public void setTasks(List<ProjectTask> tasks) {
-        this.tasks = tasks;
-    }
-
-    public List<UpdateLog> getLogs() {
-        return logs;
-    }
-
-    public void setLogs(List<UpdateLog> logs) {
-        this.logs = logs;
-    }
-
-    public List<ClosureChecklistItem> getClosureChecklist() {
-        return closureChecklist;
-    }
-
+    public List<ClosureChecklistItem> getClosureChecklist() { return closureChecklist; }
     public void setClosureChecklist(List<ClosureChecklistItem> closureChecklist) {
         this.closureChecklist = closureChecklist;
     }
 
-    public BigDecimal getBudget() {
-        return budget;
-    }
+    public BigDecimal getBudget() { return budget; }
+    public void setBudget(BigDecimal budget) { this.budget = budget; }
 
-    public void setBudget(BigDecimal budget) {
-        this.budget = budget;
-    }
+    public BigDecimal getBudgetSpent() { return budgetSpent; }
+    public void setBudgetSpent(BigDecimal budgetSpent) { this.budgetSpent = budgetSpent; }
 
-    public BigDecimal getBudgetSpent() {
-        return budgetSpent;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public void setBudgetSpent(BigDecimal budgetSpent) {
-        this.budgetSpent = budgetSpent;
-    }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
+    public LocalDateTime getClosedAt() { return closedAt; }
+    public void setClosedAt(LocalDateTime closedAt) { this.closedAt = closedAt; }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
+    public User getClosedBy() { return closedBy; }
+    public void setClosedBy(User closedBy) { this.closedBy = closedBy; }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public LocalDateTime getClosedAt() {
-        return closedAt;
-    }
-
-    public void setClosedAt(LocalDateTime closedAt) {
-        this.closedAt = closedAt;
-    }
-
-    public User getClosedBy() {
-        return closedBy;
-    }
-
-    public void setClosedBy(User closedBy) {
-        this.closedBy = closedBy;
-    }
-
-    // ── Auto-generation ─────────────────────────────────────
+    // ── Auto-generation ────────────────────────────────────
 
     @PrePersist
     protected void generateCode() {
@@ -293,7 +185,7 @@ public class Project {
         }
     }
 
-    // ── Convenience helpers ─────────────────────────────────
+    // ── Convenience helpers ────────────────────────────────
 
     public void advancePhase() {
         this.phase = this.phase.next();
@@ -308,5 +200,14 @@ public class Project {
                 && closureChecklist.stream().allMatch(ClosureChecklistItem::isChecked);
     }
 
+    /** Convenience: get just the User objects from the members list */
+    public List<User> getTeamUsers() {
+        return members.stream().map(ProjectMember::getUser).toList();
+    }
 
+    /** Add a member with a specific role */
+    public void addMember(User user, String role) {
+        ProjectMember pm = new ProjectMember(this, user, role);
+        members.add(pm);
+    }
 }

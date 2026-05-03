@@ -91,10 +91,6 @@ out/
 *.iml
 *.sublime-*
 
-# Docker
-docker-compose.override.yml
-.docker/
-
 # Maven
 .m2/
 *.class
