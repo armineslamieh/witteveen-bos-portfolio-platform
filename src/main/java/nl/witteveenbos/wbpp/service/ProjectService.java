@@ -73,7 +73,7 @@ public class ProjectService {
 
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
 
-        project.getTeamMembers().remove(user);
+        project.getMembers().removeIf(member -> member.getUser() != null && member.getUser().getId().equals(user.getId()));
         projectRepository.save(project);
     }
 
@@ -81,7 +81,7 @@ public class ProjectService {
         Project project = projectRepository.findById(projectId).orElseThrow(() -> new RuntimeException("Project not found"));
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
 
-        project.getTeamMembers().add(user);
+        project.addMember(user, "TEAM_MEMBER");
         projectRepository.save(project);
 
 
