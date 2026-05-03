@@ -159,12 +159,9 @@ public class ProjectService {
         Project project = getProjectById(projectId);
 
         ClosureChecklistItem item = project.getClosureChecklist().stream().filter(i -> i.getItem().equals(itemKey)).findFirst().orElseThrow(() -> new RuntimeException("Checklist item not found "));
-
-
         item.check();
 
         return projectRepository.save(project);
     }
-
 
 }
