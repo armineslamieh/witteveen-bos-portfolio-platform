@@ -21,9 +21,9 @@ public class UpdateLog {
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
+    // Nullable — matches the DB column (no NOT NULL in V1 SQL)
     @ManyToOne(fetch = FetchType.LAZY)
-    @NotNull
-    @JoinColumn(name = "author_id", nullable = false)
+    @JoinColumn(name = "author_id")
     private User author;
 
     @NotNull
@@ -31,7 +31,7 @@ public class UpdateLog {
     private String content;
 
     @CreatedDate
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     // ── Constructors ───────────────────────────────────────

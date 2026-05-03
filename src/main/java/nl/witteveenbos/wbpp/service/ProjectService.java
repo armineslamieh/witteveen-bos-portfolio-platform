@@ -77,7 +77,7 @@ public class ProjectService {
         Project project = getProjectById(projectId);
         User user = findUserById(userId);
 
-        project.getTeamMembers().remove(user);
+        project.getMembers().removeIf(member -> member.getUser() != null && member.getUser().getId().equals(user.getId()));
         projectRepository.save(project);
     }
 
@@ -85,7 +85,7 @@ public class ProjectService {
         Project project = getProjectById(projectId);
         User user = findUserById(userId);
 
-        project.getTeamMembers().add(user);
+        project.addMember(user, "TEAM_MEMBER");
         projectRepository.save(project);
 
 
