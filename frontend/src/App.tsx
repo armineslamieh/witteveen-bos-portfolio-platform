@@ -1,15 +1,14 @@
-
 import './App.css'
+import { ProjectCardsGrid } from './components/projects/ProjectCard'
 
 function App() {
-
-  return (
-    <>
-      <h1 className="text-3xl font-bold text-white flex justify-center items-center h-screen">
-          Hello guys, this is the main page. Good luck!
-      </h1>
-    </>
-  )
+    return (
+        <main className="min-h-screen bg-[#f8f5ee] px-8 py-10">
+            <div className="mx-auto max-w-6xl">
+                <ProjectCardsGrid />
+            </div>
+        </main>
+    )
 }
 
 export default App
