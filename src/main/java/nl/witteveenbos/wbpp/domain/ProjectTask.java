@@ -21,7 +21,7 @@ public class ProjectTask {
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 300)
     private String title;
 
     @Column(columnDefinition = "TEXT")

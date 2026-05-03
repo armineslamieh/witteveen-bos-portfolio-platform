@@ -39,7 +39,7 @@ public class Project {
     private String complexityDescription;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "complexity_rating")
+    @Column(name = "complexity_rating", length = 20)
     private ComplexityRating complexityRating;
 
     @Enumerated(EnumType.STRING)
@@ -51,6 +51,7 @@ public class Project {
     @Column(name = "project_type")
     private ProjectType projectType;
 
+    @Column( length = 100)
     private String country;
 
     @ManyToOne(fetch = FetchType.LAZY)
