@@ -34,7 +34,7 @@ public class ProjectService {
         project.setComplexityRating(projectRequestDTO.getComplexityRating());
         project.setComplexityDescription(projectRequestDTO.getComplexityDescription());
         project.setPhase(projectRequestDTO.getPhase());
-        project.setProjectType(projectRequestDTO.getProjectType());
+        project.setIsComplex(projectRequestDTO.isComplex());
         project.setCountry(projectRequestDTO.getCountry());
         project.setBudget(projectRequestDTO.getBudget());
         project.setBudgetSpent(projectRequestDTO.getBudgetSpent() != null ? projectRequestDTO.getBudgetSpent() : BigDecimal.ZERO);
@@ -108,7 +108,8 @@ public class ProjectService {
         Project project = getProjectById(projectId);
         User user = findUserById(userId);
 
-        boolean alreadyMember = project.getMembers().stream().anyMatch(m -> m.getId().equals(userId));
+        boolean alreadyMember = project.getMembers().stream()
+            .anyMatch(m -> m.getUser() != null && m.getUser().getId().equals(userId));
 
         if (alreadyMember) {
             throw new RuntimeException("User is already a member of this project");
@@ -168,7 +169,7 @@ public class ProjectService {
 
     public UpdateLog addLogToProject(Long projectId, String content, String username) {
         Project project = getProjectById(projectId);
-        Optional<User> user = userRepository.findUserByUserName(username);
+        Optional<User> user = userRepository.findUserByUsername(username);
 
 
         UpdateLog newLog = new UpdateLog();

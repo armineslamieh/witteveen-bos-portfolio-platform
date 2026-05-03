@@ -47,9 +47,8 @@ public class Project {
     @Column(nullable = false)
     private Phase phase = Phase.NEW_REQUEST;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "project_type")
-    private ProjectType projectType;
+   @Column(name = "is_complex", nullable = false)
+   private boolean isComplex = false;
 
     @Column( length = 100)
     private String country;
@@ -132,8 +131,8 @@ public class Project {
     public Phase getPhase() { return phase; }
     public void setPhase(Phase phase) { this.phase = phase; }
 
-    public ProjectType getProjectType() { return projectType; }
-    public void setProjectType(ProjectType projectType) { this.projectType = projectType; }
+    public boolean isComplex() { return isComplex; }
+    public void setIsComplex(boolean isComplex) { this.isComplex = isComplex; }
 
     public String getCountry() { return country; }
     public void setCountry(String country) { this.country = country; }

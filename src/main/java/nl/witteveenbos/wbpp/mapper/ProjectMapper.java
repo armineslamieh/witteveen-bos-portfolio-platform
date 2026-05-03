@@ -29,7 +29,7 @@ public class ProjectMapper {
             dto.setLeadName(project.getLead().getFullName());
         }
         dto.setPhase(project.getPhase());
-        dto.setProjectType(project.getProjectType());
+        dto.setIsComplex(project.isComplex());
         dto.setCountry(project.getCountry());
         dto.setBudget(project.getBudget());
         dto.setBudgetSpent(project.getBudgetSpent());
@@ -53,7 +53,7 @@ public class ProjectMapper {
         project.setShortName(dto.getShortName());
         project.setDescription(dto.getDescription());
         project.setPhase(dto.getPhase());
-        project.setProjectType(dto.getProjectType());
+        project.setIsComplex(dto.isComplex());
         project.setCountry(dto.getCountry());
         project.setBudget(dto.getBudget());
         project.setBudgetSpent(dto.getBudgetSpent());
