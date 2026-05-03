@@ -1,6 +1,7 @@
 package nl.witteveenbos.wbpp.service;
 
 import nl.witteveenbos.wbpp.domain.*;
+import nl.witteveenbos.wbpp.dto.request.ProjectRequestDTO;
 import nl.witteveenbos.wbpp.repository.ClientRepository;
 import nl.witteveenbos.wbpp.repository.ProjectRepository;
 import nl.witteveenbos.wbpp.repository.UserRepository;
@@ -25,18 +26,38 @@ public class ProjectService {
 
 
     // input will be replaced with (DTO) that's for the next issue
-    public Project createProject(Project input) {
+    public Project createProject(ProjectRequestDTO projectRequestDTO) {
         Project project = new Project();
-        project.setName(input.getName());
-        project.setShortName(input.getShortName());
-        project.setDescription(input.getDescription());
+        project.setName(projectRequestDTO.getName());
+        project.setShortName(projectRequestDTO.getShortName());
+        project.setDescription(projectRequestDTO.getDescription());
+        project.setComplexityRating(projectRequestDTO.getComplexityRating());
+        project.setComplexityDescription(projectRequestDTO.getComplexityDescription());
+        project.setPhase(projectRequestDTO.getPhase());
+        project.setProjectType(projectRequestDTO.getProjectType());
+        project.setCountry(projectRequestDTO.getCountry());
+        project.setBudget(projectRequestDTO.getBudget());
+        project.setBudgetSpent(projectRequestDTO.getBudgetSpent() != null ? projectRequestDTO.getBudgetSpent() : BigDecimal.ZERO);
 
-        project.setComplexityRating(input.getComplexityRating());
-        project.setComplexityDescription(input.getComplexityDescription());
-        project.setCountry(input.getCountry());
+        if (projectRequestDTO.getClientId() != null) {
+            Client client = findClientById(projectRequestDTO.getClientId());
+            project.setClient(client);
+        }
 
-        project.setClient(clientRepository.findById(input.getClient().getId()).orElseThrow());
-        project.setLead(userRepository.findById(input.getLead().getId()).orElseThrow());
+        User lead = findUserById(projectRequestDTO.getLeadUserId());
+        project.setLead(lead);
+        project.addMember(lead, UserRole.PROJECT_LEADER);
+
+        if (projectRequestDTO.getMemberIds() != null) {
+            for (Long userId : projectRequestDTO.getMemberIds()) {
+                User user = findUserById(userId);
+
+                if (!user.getId().equals(lead.getId())) {
+                    project.addMember(user, UserRole.TEAM_MEMBER);
+                }
+            }
+        }
+
 
         return projectRepository.save(project);
     }
@@ -45,17 +66,9 @@ public class ProjectService {
         return projectRepository.findAllProjects();
     }
 
-    public Project getProjectById(Long id) {
-        return projectRepository.findProjectById(id).orElseThrow(() -> new RuntimeException("Project not found"));
-    }
-
-
-    public User findUserById(Long id) {
-        return userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
-    }
 
     public List<Project> getProjectByName(String name) {
-        return projectRepository.findProjectByName(name);
+        return projectRepository.findProjectByProjectName(name);
 
     }
 
@@ -64,7 +77,8 @@ public class ProjectService {
 
     }
 
-    public List<Project> getProjectByClient(String clientName) {
+
+    public List<Project> getProjectByClientName(String clientName) {
         return projectRepository.findProjectByClientName(clientName);
     }
 
@@ -73,23 +87,37 @@ public class ProjectService {
         projectRepository.delete(project);
     }
 
+
     public void removeUserFromProject(Long projectId, Long userId) {
         Project project = getProjectById(projectId);
         User user = findUserById(userId);
 
-        project.getMembers().removeIf(member -> member.getUser() != null && member.getUser().getId().equals(user.getId()));
-        projectRepository.save(project);
+        if (project.getLead() != null && project.getLead().getId().equals(userId)) {
+            throw new RuntimeException("Cannot remove the project lead from members");
+        }
+
+        boolean removed = project.getMembers().removeIf(member -> member.getUser() != null && member.getUser().getId().equals(user.getId()));
+
+        if (!removed) {
+            throw new RuntimeException("User is not a member of this project");
+        }
     }
+
 
     public void addTeamMember(Long projectId, Long userId) {
         Project project = getProjectById(projectId);
         User user = findUserById(userId);
 
-        project.addMember(user, "TEAM_MEMBER");
-        projectRepository.save(project);
+        boolean alreadyMember = project.getMembers().stream().anyMatch(m -> m.getId().equals(userId));
 
+        if (alreadyMember) {
+            throw new RuntimeException("User is already a member of this project");
+        }
+
+        project.addMember(user, UserRole.TEAM_MEMBER);
 
     }
+
 
     public ProjectTask addTaskToProject(Long projectId, String title, String description, Long assigneeId) {
         Project project = getProjectById(projectId);
@@ -162,6 +190,23 @@ public class ProjectService {
         item.check();
 
         return projectRepository.save(project);
+    }
+
+
+    // helpers
+
+    public User findUserById(Long id) {
+        return userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+
+    public Client findClientById(Long id) {
+        return clientRepository.findById(id).orElseThrow(() -> new RuntimeException("Client not found"));
+
+    }
+
+    public Project getProjectById(Long id) {
+        return projectRepository.findProjectById(id).orElseThrow(() -> new RuntimeException("Project not found"));
     }
 
 }

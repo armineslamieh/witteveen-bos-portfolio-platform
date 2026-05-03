@@ -206,8 +206,8 @@ public class Project {
     }
 
     /** Add a member with a specific role */
-    public void addMember(User user, String role) {
-        ProjectMember pm = new ProjectMember(this, user, role);
+    public void addMember(User user, UserRole role) {
+        ProjectMember pm = new ProjectMember(this, user, String.valueOf(role));
         members.add(pm);
     }
 }
