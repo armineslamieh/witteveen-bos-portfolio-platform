@@ -16,7 +16,7 @@ public class ClosureChecklistItem {
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
-    @Column(name = "item_key", nullable = false)
+    @Column(name = "item_key", nullable = false, length = 100)
     private String item;
 
     private Boolean checked = false;
