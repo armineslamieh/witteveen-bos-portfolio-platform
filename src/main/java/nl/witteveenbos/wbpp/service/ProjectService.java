@@ -1,14 +1,14 @@
 package nl.witteveenbos.wbpp.service;
 
-import nl.witteveenbos.wbpp.domain.Project;
-import nl.witteveenbos.wbpp.domain.ProjectTask;
-import nl.witteveenbos.wbpp.domain.User;
+import nl.witteveenbos.wbpp.domain.*;
 import nl.witteveenbos.wbpp.repository.ClientRepository;
 import nl.witteveenbos.wbpp.repository.ProjectRepository;
 import nl.witteveenbos.wbpp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProjectService {
@@ -49,6 +49,11 @@ public class ProjectService {
         return projectRepository.findProjectById(id).orElseThrow(() -> new RuntimeException("Project not found"));
     }
 
+
+    public User findUserById(Long id) {
+        return userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
     public List<Project> getProjectByName(String name) {
         return projectRepository.findProjectByName(name);
 
@@ -64,22 +69,21 @@ public class ProjectService {
     }
 
     public void deleteProjectById(Long id) {
-        Project project = projectRepository.findById(id).orElseThrow(() -> new RuntimeException("Project not found"));
+        Project project = getProjectById(id);
         projectRepository.delete(project);
     }
 
     public void removeUserFromProject(Long projectId, Long userId) {
-        Project project = projectRepository.findById(projectId).orElseThrow(() -> new RuntimeException("Project not found"));
-
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+        Project project = getProjectById(projectId);
+        User user = findUserById(userId);
 
         project.getMembers().removeIf(member -> member.getUser() != null && member.getUser().getId().equals(user.getId()));
         projectRepository.save(project);
     }
 
     public void addTeamMember(Long projectId, Long userId) {
-        Project project = projectRepository.findById(projectId).orElseThrow(() -> new RuntimeException("Project not found"));
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+        Project project = getProjectById(projectId);
+        User user = findUserById(userId);
 
         project.addMember(user, "TEAM_MEMBER");
         projectRepository.save(project);
@@ -88,8 +92,7 @@ public class ProjectService {
     }
 
     public ProjectTask addTaskToProject(Long projectId, String title, String description, Long assigneeId) {
-        Project project = projectRepository.findById(projectId).orElseThrow(() -> new RuntimeException("Project not found"));
-
+        Project project = getProjectById(projectId);
         User assignee = null;
         if (assigneeId != null) {
             assignee = userRepository.findById(assigneeId).orElseThrow(() -> new RuntimeException("User not found"));
@@ -105,8 +108,62 @@ public class ProjectService {
         project.getTasks().add(task);
         projectRepository.save(project);
         return task;
+    }
 
 
+    public Project advancePhaseOfProject(Long id) {
+        Project project = getProjectById(id);
+        project.advancePhase();
+
+        return projectRepository.save(project);
+    }
+
+
+    public Project updateBudgetOfProject(Long id, BigDecimal spent) {
+        Project project = getProjectById(id);
+        project.setBudget(spent);
+
+        return projectRepository.save(project);
+    }
+
+    public ProjectTask toggleTask(Long projectId, Long taskId) {
+        Project project = getProjectById(projectId);
+        ProjectTask task = project.getTasks().stream().filter(t -> t.getId().equals(taskId)).findFirst().orElseThrow(() -> new RuntimeException("Task not found"));
+        task.toggle();
+
+        projectRepository.save(project);
+
+        return task;
+
+    }
+
+
+    public UpdateLog addLogToProject(Long projectId, String content, String username) {
+        Project project = getProjectById(projectId);
+        Optional<User> user = userRepository.findUserByUserName(username);
+
+
+        UpdateLog newLog = new UpdateLog();
+        newLog.setAuthor(user.orElse(null));
+        newLog.setProject(project);
+        newLog.setContent(content);
+        project.getLogs().add(newLog);
+        projectRepository.save(project);
+
+        return newLog;
+
+    }
+
+
+    public Project checkItemOfProject(Long projectId, String itemKey) {
+        Project project = getProjectById(projectId);
+
+        ClosureChecklistItem item = project.getClosureChecklist().stream().filter(i -> i.getItem().equals(itemKey)).findFirst().orElseThrow(() -> new RuntimeException("Checklist item not found "));
+
+
+        item.check();
+
+        return projectRepository.save(project);
     }
 
 
