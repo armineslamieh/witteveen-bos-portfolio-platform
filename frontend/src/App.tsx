@@ -1,15 +1,17 @@
+import { NewProjectPage } from './features/project-dashboard-search/NewProjectPage'
+import { ProjectsDashboardSearchPreview } from './features/project-dashboard-search'
 
-import './App.css'
+function normalizePath(pathname: string): string {
+	const trimmed = pathname.replace(/\/+$/, '')
+	return trimmed === '' ? '/' : trimmed
+}
 
 function App() {
-
-  return (
-    <>
-      <h1 className="text-3xl font-bold tracking-widest text-[#3B4A57] uppercase flex justify-center items-center h-screen">
-          Hello guys, this is the main page. Good luck!
-      </h1>
-    </>
-  )
+	const path = normalizePath(window.location.pathname)
+	if (path === '/projects/new') {
+		return <NewProjectPage />
+	}
+	return <ProjectsDashboardSearchPreview />
 }
 
 export default App
