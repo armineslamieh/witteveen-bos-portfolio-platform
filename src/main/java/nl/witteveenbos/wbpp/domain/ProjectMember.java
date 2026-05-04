@@ -32,7 +32,8 @@ public class ProjectMember {
         this.project    = project;
         this.user       = user;
         this.memberRole = memberRole;
-        this.id         = new ProjectMemberId(project.getId(), user.getId());
+
+        //this.id         = new ProjectMemberId(project.getId(), user.getId());
     }
 
     // ── Getters and Setters ────────────────────────────────
