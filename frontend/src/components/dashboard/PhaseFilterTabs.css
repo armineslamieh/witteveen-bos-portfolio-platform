@@ -1,0 +1,59 @@
+.phase-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 64px;
+    border-bottom: 1px solid #d7d7d7;
+}
+
+.phase-filter-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 64px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #8a8a8a;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.phase-filter-tab:hover {
+    color: #284f7c;
+}
+
+.phase-filter-tab--active {
+    color: #284f7c;
+}
+
+.phase-filter-tab--active::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: #284f7c;
+}
+
+.phase-filter-tab__count {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #d9dcdf;
+    color: #5c636a;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 24px;
+    text-align: center;
+}
+
+.phase-filter-tab--active .phase-filter-tab__count {
+    background: #284f7c;
+    color: #ffffff;
+}
