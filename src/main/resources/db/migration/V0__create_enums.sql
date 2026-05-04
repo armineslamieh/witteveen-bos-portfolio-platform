@@ -9,9 +9,6 @@ CREATE TYPE user_role AS ENUM ('PROJECT_LEADER', 'DIRECTOR', 'TEAM_MEMBER');
 -- Project phases enum
 CREATE TYPE phase_type AS ENUM ('NEW_REQUEST', 'PROPOSAL', 'EXECUTION', 'EVALUATION', 'DONE');
 
--- Project types enum
-CREATE TYPE project_type_enum AS ENUM ('COMPLEX', 'NON_COMPLEX');
-
 -- Risk severity enum
 CREATE TYPE severity_type AS ENUM ('HIGH', 'MEDIUM', 'LOW');
 
