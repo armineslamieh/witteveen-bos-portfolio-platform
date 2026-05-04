@@ -27,6 +27,7 @@ public class ProjectRequestDTO {
     private ComplexityRating complexityRating;
     private String complexityDescription;
 
+    //use ids (all as team members)
     private List<Long> memberIds;
 
 }

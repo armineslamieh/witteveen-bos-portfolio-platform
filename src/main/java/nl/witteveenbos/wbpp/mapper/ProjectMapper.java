@@ -6,11 +6,12 @@ import nl.witteveenbos.wbpp.dto.request.ProjectRequestDTO;
 import nl.witteveenbos.wbpp.dto.response.MemberDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectResponseDTO;
 
+import java.math.BigDecimal;
 import java.util.stream.Collectors;
 
 public class ProjectMapper {
 
-    public static ProjectResponseDTO toDTO(Project project){
+    public static ProjectResponseDTO toDTO(Project project) {
         ProjectResponseDTO dto = new ProjectResponseDTO();
 
         dto.setId(project.getId());
@@ -29,13 +30,15 @@ public class ProjectMapper {
             dto.setLeadName(project.getLead().getFullName());
         }
         dto.setPhase(project.getPhase());
-        dto.setIsComplex(project.isComplex());
+        if (project.isComplex()) {
+            dto.setComplexityRating(project.getComplexityRating());
+            dto.setComplexityDescription(project.getComplexityDescription());
+        }
         dto.setCountry(project.getCountry());
         dto.setBudget(project.getBudget());
         dto.setBudgetSpent(project.getBudgetSpent());
 
-        dto.setComplexityRating(project.getComplexityRating());
-        dto.setComplexityDescription(project.getComplexityDescription());
+
         dto.setMembers(
                 project.getMembers()
                         .stream()
@@ -47,8 +50,8 @@ public class ProjectMapper {
 
     }
 
-    public static Project toEntity(ProjectRequestDTO dto){
-        Project project=new Project();
+    public static Project toEntity(ProjectRequestDTO dto) {
+        Project project = new Project();
         project.setName(dto.getName());
         project.setShortName(dto.getShortName());
         project.setDescription(dto.getDescription());
@@ -56,16 +59,19 @@ public class ProjectMapper {
         project.setIsComplex(dto.isComplex());
         project.setCountry(dto.getCountry());
         project.setBudget(dto.getBudget());
-        project.setBudgetSpent(dto.getBudgetSpent());
-        project.setComplexityRating(dto.getComplexityRating());
-        project.setComplexityDescription(dto.getComplexityDescription());
+        project.setBudgetSpent(dto.getBudgetSpent() != null ? dto.getBudgetSpent() : BigDecimal.ZERO);
+        if (dto.isComplex()) {
+            project.setComplexityRating(dto.getComplexityRating());
+            project.setComplexityDescription(dto.getComplexityDescription());
+        }
+
         return project;
     }
 
 
     // we map bc we need role too
-    private static MemberDTO mapMember(ProjectMember member){
-        MemberDTO memberDTO=new MemberDTO();
+    private static MemberDTO mapMember(ProjectMember member) {
+        MemberDTO memberDTO = new MemberDTO();
         memberDTO.setUserId(member.getUser().getId());
         memberDTO.setFullName(member.getUser().getFullName());
         memberDTO.setRole(member.getMemberRole());
