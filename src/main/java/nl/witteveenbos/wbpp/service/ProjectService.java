@@ -31,8 +31,13 @@ public class ProjectService {
         project.setName(projectRequestDTO.getName());
         project.setShortName(projectRequestDTO.getShortName());
         project.setDescription(projectRequestDTO.getDescription());
-        project.setComplexityRating(projectRequestDTO.getComplexityRating());
-        project.setComplexityDescription(projectRequestDTO.getComplexityDescription());
+
+        if (projectRequestDTO.isComplex()) {
+            project.setComplexityRating(projectRequestDTO.getComplexityRating());
+            project.setComplexityDescription(projectRequestDTO.getComplexityDescription());
+
+        }
+
         project.setPhase(projectRequestDTO.getPhase());
         project.setIsComplex(projectRequestDTO.isComplex());
         project.setCountry(projectRequestDTO.getCountry());
@@ -109,7 +114,7 @@ public class ProjectService {
         User user = findUserById(userId);
 
         boolean alreadyMember = project.getMembers().stream()
-            .anyMatch(m -> m.getUser() != null && m.getUser().getId().equals(userId));
+                .anyMatch(m -> m.getUser() != null && m.getUser().getId().equals(userId));
 
         if (alreadyMember) {
             throw new RuntimeException("User is already a member of this project");
