@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import DropdownFilter from '../../components/dashboard/DropdownFilter'
-import { ProjectSearchBar } from '../../components/dashboard/searchBar'
 import ComponentCard from '../../components/dashboard/ComponentCard'
+import SearchBar from '../../components/dashboard/SearchBar'
 
 const dummyProjects = [
     { code: 24817, title: 'A16 Highway Extension', phase: 'New', clientName: 'RWS', country: 'Netherlands', projectLead: 'W. van Dijk', complexity: 'Complex' },
@@ -19,13 +19,11 @@ export default function ProjectsPage() {
 
     const countries = ['All', ...Array.from(new Set(dummyProjects.map((p) => p.country)))]
     const complexities = ['All', ...Array.from(new Set(dummyProjects.map((p) => p.complexity)))]
-
     const q = searchQuery.trim().toLowerCase()
 
     const filteredProjects = dummyProjects.filter((project) => {
         const matchesCountry = selectedCountry === 'All' || project.country === selectedCountry
         const matchesComplexity = selectedComplexity === 'All' || project.complexity === selectedComplexity
-
         const matchesSearch =
             !q ||
             [String(project.code), project.title, project.clientName, project.projectLead]
@@ -41,7 +39,10 @@ export default function ProjectsPage() {
 
             <div className="flex items-center justify-between gap-4 mb-6">
                 <div className="flex-1">
-                    <ProjectSearchBar value={searchQuery} onChange={setSearchQuery} />
+                    <SearchBar
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                    />
                 </div>
 
                 <div className="flex-shrink-0 flex items-center gap-4">
