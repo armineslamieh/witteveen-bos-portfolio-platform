@@ -32,5 +32,12 @@ public class ProjectMember {
     @Column(name = "member_role", nullable = false, length = 30)
     private String memberRole = "TEAM_MEMBER";
 
+    public ProjectMember(Project project, User user, String role) {
+        this.project = project;
+        this.user = user;
+        this.memberRole = role;
+
+        this.id = new ProjectMemberId(project.getId(), user.getId());
+    }
 
 }

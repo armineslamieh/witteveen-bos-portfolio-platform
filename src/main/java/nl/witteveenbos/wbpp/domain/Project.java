@@ -2,6 +2,7 @@ package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -67,16 +68,14 @@ public class Project {
     private List<ProjectMember> members = new ArrayList<>();
 
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("createdAt DESC")
     private List<ProjectTask> tasks = new ArrayList<>();
 
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("createdAt DESC")
     private List<UpdateLog> logs = new ArrayList<>();
 
     //adding this for risks ???????
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProjectRisks> projectRisksList = new ArrayList<>();
+    private List<ProjectRisk> projectRisksList = new ArrayList<>();
 
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ClosureChecklistItem> closureChecklist = new ArrayList<>();
@@ -131,4 +130,17 @@ public class Project {
         ProjectMember pm = new ProjectMember(this, user, String.valueOf(role));
         members.add(pm);
     }
+
+    public void addRisk(ProjectRisk risk){
+        projectRisksList.add(risk);
+        risk.setProject(this);
+    }
+
+    public void addTask(ProjectTask projectTask){
+        tasks.add(projectTask);
+        projectTask.setProject(this);
+    }
+
+
+
 }

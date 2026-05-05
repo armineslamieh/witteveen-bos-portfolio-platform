@@ -27,8 +27,6 @@ public class ClosureChecklistItem {
 
     private Boolean checked = false;
 
-
-
     // ── Business methods ───────────────────────────────────
 
     public boolean isChecked() {

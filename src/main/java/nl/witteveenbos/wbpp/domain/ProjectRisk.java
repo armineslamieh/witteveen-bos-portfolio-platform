@@ -12,7 +12,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Table(name = "project_risks")
-public class ProjectRisks {
+public class ProjectRisk {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

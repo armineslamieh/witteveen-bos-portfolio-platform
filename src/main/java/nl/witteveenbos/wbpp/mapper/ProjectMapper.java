@@ -56,7 +56,10 @@ public class ProjectMapper {
         project.setShortName(dto.getShortName());
         project.setDescription(dto.getDescription());
         project.setPhase(dto.getPhase());
-        project.setIsComplex(dto.isComplex());
+        if (dto.isComplex()){
+            project.setComplexityRating(dto.getComplexityRating());
+            project.setComplexityDescription(dto.getComplexityDescription());
+        }
         project.setCountry(dto.getCountry());
         project.setBudget(dto.getBudget());
         project.setBudgetSpent(dto.getBudgetSpent() != null ? dto.getBudgetSpent() : BigDecimal.ZERO);

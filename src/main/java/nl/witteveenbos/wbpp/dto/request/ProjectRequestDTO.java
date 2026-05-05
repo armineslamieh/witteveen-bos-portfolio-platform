@@ -1,5 +1,6 @@
 package nl.witteveenbos.wbpp.dto.request;
 
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -16,6 +17,7 @@ public class ProjectRequestDTO {
 
     private String name;
     private String shortName;
+    @Size(max = 500)
     private String description;
     private Long clientId;
     private Long leadUserId;
