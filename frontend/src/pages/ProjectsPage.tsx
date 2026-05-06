@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import DropdownFilter from '../../components/dashboard/DropdownFilter'
-import { ProjectSearchBar } from '../../components/dashboard/searchBar'
-import ComponentCard from '../../components/dashboard/ComponentCard'
+import DropdownFilter from '../components/dashboard/DropdownFilter.tsx'
+import { ProjectSearchBar } from '../components/dashboard/searchBar'
+import ComponentCard from '../components/dashboard/ComponentCard.tsx'
 
 const dummyProjects = [
     { code: 24817, title: 'A16 Highway Extension', phase: 'New', clientName: 'RWS', country: 'Netherlands', projectLead: 'W. van Dijk', complexity: 'Complex' },
