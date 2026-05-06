@@ -9,7 +9,6 @@ const AppRoutes = () => {
         <BrowserRouter>
                 <Routes>
                     <Route path="/new-project" element={<NewProjectPage />} />
-                    <Route path="/projects" element={<ProjectsPage />} />
                     <Route path="/" element={<ProjectsPage />} />
                 </Routes>
         </BrowserRouter>
