@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import DropdownFilter from '../components/dashboard/DropdownFilter.tsx'
-import { ProjectSearchBar } from '../components/dashboard/searchBar'
 import ComponentCard from '../components/dashboard/ComponentCard.tsx'
+import SearchBar from '../components/dashboard/SearchBar'
 
 const dummyProjects = [
     { code: 24817, title: 'A16 Highway Extension', phase: 'New', clientName: 'RWS', country: 'Netherlands', projectLead: 'W. van Dijk', complexity: 'Complex' },
@@ -41,7 +41,10 @@ export default function ProjectsPage() {
 
             <div className="flex items-center justify-between gap-4 mb-6">
                 <div className="flex-1">
-                    <ProjectSearchBar value={searchQuery} onChange={setSearchQuery} />
+                    <SearchBar
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                    />
                 </div>
 
                 <div className="flex-shrink-0 flex items-center gap-4">

@@ -2,7 +2,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 
 import NewProjectPage from "../pages/NewProjectPage";
-import ProjectsPage from "../pages/projects/ProjectsPage";
+import ProjectsPage from "../pages/ProjectsPage.tsx";
 
 const AppRoutes = () => {
     return (
