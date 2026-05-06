@@ -29,8 +29,8 @@ spring:
 
 wbpp:
   jwt:
-    secret: ${JWT_SECRET:wbpp-dev-secret-key-at-least-32-characters-long}
-    expiry-hours: ${JWT_EXPIRY_HOURS:8}
+    secret: ${WBPP_JWT_SECRET:wbpp-dev-secret-key-at-least-32-characters-long}
+    expiry-hours: ${WBPP_JWT_EXPIRY_HOURS:8}
   cors:
     allowed-origins:
       - http://localhost:5173    # Vite dev server
