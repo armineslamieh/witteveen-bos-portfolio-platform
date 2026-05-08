@@ -3,6 +3,7 @@ import DropdownFilter from '../components/dashboard/DropdownFilter.tsx'
 import ComponentCard from '../components/dashboard/ComponentCard.tsx'
 import SearchBar from '../components/dashboard/SearchBar'
 import NewProjectButton from '../components/dashboard/NewProjectButton'
+import Header from '../components/dashboard/Header'
 
 const dummyProjects = [
     { code: 24817, title: 'A16 Highway Extension', phase: 'New', clientName: 'RWS', country: 'Netherlands', projectLead: 'W. van Dijk', complexity: 'Complex' },
@@ -22,7 +23,6 @@ export default function ProjectsPage() {
     const complexities = ['All', ...Array.from(new Set(dummyProjects.map((p) => p.complexity)))]
 
     const q = searchQuery.trim().toLowerCase()
-
     const filteredProjects = dummyProjects.filter((project) => {
         const matchesCountry = selectedCountry === 'All' || project.country === selectedCountry
         const matchesComplexity = selectedComplexity === 'All' || project.complexity === selectedComplexity
@@ -38,7 +38,8 @@ export default function ProjectsPage() {
 
     return (
         <div className="min-h-screen bg-[#F0EDE8] p-8">
-            <div className="mb-6 flex items-center justify-between gap-4">
+            <Header />
+            <div className="mb-6 mt-2 flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold">All Projects</h1>
                 <NewProjectButton />
             </div>
