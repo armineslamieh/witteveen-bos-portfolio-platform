@@ -3,6 +3,7 @@ import DropdownFilter from '../components/dashboard/DropdownFilter.tsx'
 import ComponentCard from '../components/dashboard/ComponentCard.tsx'
 import SearchBar from '../components/dashboard/SearchBar'
 import NewProjectButton from '../components/dashboard/NewProjectButton'
+import Header from '../components/dashboard/Header'
 
 const dummyProjects = [
     { code: 24817, title: 'A16 Highway Extension', phase: 'New', clientName: 'RWS', country: 'Netherlands', projectLead: 'W. van Dijk', complexity: 'Complex' },
@@ -11,7 +12,7 @@ const dummyProjects = [
     { code: 24788, title: 'A2 Bridge Renovation', phase: 'Execution', clientName: 'Rijkswaterstaat', country: 'Netherlands', projectLead: 'T. Hendriks', complexity: 'Complex' },
     { code: 24764, title: 'Antwerp Flood Defence Masterplan', phase: 'New', clientName: 'Vlaamse Waterweg', country: 'Belgium', projectLead: 'L. Bakker', complexity: 'Complex' },
     { code: 24752, title: 'Delft Campus Sustainability Audit', phase: 'Evaluation', clientName: 'TU Delft', country: 'Netherlands', projectLead: 'M. de Vries', complexity: 'Non-complex' },
-]
+] as const
 
 export default function ProjectsPage() {
     const [selectedCountry, setSelectedCountry] = useState('All')
@@ -22,7 +23,6 @@ export default function ProjectsPage() {
     const complexities = ['All', ...Array.from(new Set(dummyProjects.map((p) => p.complexity)))]
 
     const q = searchQuery.trim().toLowerCase()
-
     const filteredProjects = dummyProjects.filter((project) => {
         const matchesCountry = selectedCountry === 'All' || project.country === selectedCountry
         const matchesComplexity = selectedComplexity === 'All' || project.complexity === selectedComplexity
@@ -38,7 +38,8 @@ export default function ProjectsPage() {
 
     return (
         <div className="min-h-screen bg-[#F0EDE8] p-8">
-            <div className="mb-6 flex items-center justify-between gap-4">
+            <Header />
+            <div className="mb-6 mt-2 flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold">All Projects</h1>
                 <NewProjectButton />
             </div>
@@ -83,8 +84,8 @@ export default function ProjectsPage() {
                                 key={project.code}
                                 code={String(project.code)}
                                 name={project.title}
-                                phase={project.phase as any}
-                                complexity={project.complexity as any}
+                                phase={project.phase}
+                                complexity={project.complexity}
                                 client={project.clientName}
                                 countryFlag={flagMap[project.country] ?? ''}
                                 country={project.country}
