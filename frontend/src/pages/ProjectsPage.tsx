@@ -12,7 +12,7 @@ const dummyProjects = [
     { code: 24788, title: 'A2 Bridge Renovation', phase: 'Execution', clientName: 'Rijkswaterstaat', country: 'Netherlands', projectLead: 'T. Hendriks', complexity: 'Complex' },
     { code: 24764, title: 'Antwerp Flood Defence Masterplan', phase: 'New', clientName: 'Vlaamse Waterweg', country: 'Belgium', projectLead: 'L. Bakker', complexity: 'Complex' },
     { code: 24752, title: 'Delft Campus Sustainability Audit', phase: 'Evaluation', clientName: 'TU Delft', country: 'Netherlands', projectLead: 'M. de Vries', complexity: 'Non-complex' },
-] as const
+]
 
 export default function ProjectsPage() {
     const [selectedCountry, setSelectedCountry] = useState('All')
@@ -84,8 +84,8 @@ export default function ProjectsPage() {
                                 key={project.code}
                                 code={String(project.code)}
                                 name={project.title}
-                                phase={project.phase}
-                                complexity={project.complexity}
+                                phase={project.phase as any}
+                                complexity={project.complexity as any}
                                 client={project.clientName}
                                 countryFlag={flagMap[project.country] ?? ''}
                                 country={project.country}
