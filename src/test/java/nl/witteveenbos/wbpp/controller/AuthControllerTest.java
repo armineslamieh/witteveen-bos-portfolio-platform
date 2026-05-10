@@ -1,8 +1,7 @@
 package nl.witteveenbos.wbpp.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nl.witteveenbos.wbpp.dto.request.auth.LoginRequest;
-import nl.witteveenbos.wbpp.dto.response.ProjectResponseDTO;
+import nl.witteveenbos.wbpp.dto.request.UserLoginRequestDTO;
 import nl.witteveenbos.wbpp.service.ProjectService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +48,7 @@ class AuthControllerTest {
 
     @Test
     void testLoginWithValidCredentials_ReturnsTokenAndUser() throws Exception {
-        LoginRequest loginRequest = new LoginRequest("j.bakker", "password123");
+        UserLoginRequestDTO loginRequest = new UserLoginRequestDTO("j.bakker", "password123");
 
         mockMvc.perform(
                         post("/api/auth/login")
@@ -67,7 +66,7 @@ class AuthControllerTest {
 
     @Test
     void testLoginWithInvalidUsername_ReturnsUnauthorized() throws Exception {
-        LoginRequest loginRequest = new LoginRequest("nonexistent", "password123");
+        UserLoginRequestDTO loginRequest = new UserLoginRequestDTO("nonexistent", "password123");
 
         mockMvc.perform(
                         post("/api/auth/login")
@@ -78,7 +77,7 @@ class AuthControllerTest {
 
     @Test
     void testLoginWithInvalidPassword_ReturnsUnauthorized() throws Exception {
-        LoginRequest loginRequest = new LoginRequest("j.bakker", "wrongpassword");
+        UserLoginRequestDTO loginRequest = new UserLoginRequestDTO("j.bakker", "wrongpassword");
 
         mockMvc.perform(
                         post("/api/auth/login")
@@ -98,9 +97,9 @@ class AuthControllerTest {
 
     @Test
     void testAccessProtectedRouteWithValidToken_ReturnsOk() throws Exception {
-        when(projectService.createProject(any())).thenReturn(new ProjectResponseDTO());
+        when(projectService.createProject(any())).thenReturn(new ProjectResponseDTO2());
 
-        LoginRequest loginRequest = new LoginRequest("j.bakker", "password123");
+        UserLoginRequestDTO loginRequest = new UserLoginRequestDTO("j.bakker", "password123");
 
         String loginResponse = mockMvc.perform(
                         post("/api/auth/login")

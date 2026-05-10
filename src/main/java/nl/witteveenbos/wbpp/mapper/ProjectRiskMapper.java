@@ -7,11 +7,6 @@ import nl.witteveenbos.wbpp.dto.response.ProjectRiskResponseDTO;
 public class ProjectRiskMapper {
 
     public static ProjectRiskResponseDTO toDTO(ProjectRisk projectRisk) {
-        ProjectRiskResponseDTO projectRiskResponseDTO = new ProjectRiskResponseDTO();
-        projectRiskResponseDTO.setId(projectRisk.getId());
-        projectRiskResponseDTO.setDescription(projectRisk.getDescription());
-        projectRiskResponseDTO.setSeverity(projectRisk.getSeverity());
-
-        return projectRiskResponseDTO;
+        return new ProjectRiskResponseDTO(projectRisk.getId(), projectRisk.getDescription(), projectRisk.getSeverity());
     }
 }

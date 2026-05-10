@@ -6,11 +6,7 @@ import nl.witteveenbos.wbpp.dto.response.ClosureChecklistItemResponseDTO;
 public class ClosureChecklistItemMapper {
 
     public static ClosureChecklistItemResponseDTO toDTO(ClosureChecklistItem closureChecklistItem) {
-        ClosureChecklistItemResponseDTO closureChecklistItemResponseDTO = new ClosureChecklistItemResponseDTO();
-        closureChecklistItemResponseDTO.setId(closureChecklistItem.getId());
-        closureChecklistItemResponseDTO.setItem(closureChecklistItem.getItem());
-        closureChecklistItemResponseDTO.setChecked(closureChecklistItem.getChecked());
-        return closureChecklistItemResponseDTO;
+        return new ClosureChecklistItemResponseDTO(closureChecklistItem.getId(), closureChecklistItem.getItem(), closureChecklistItem.getChecked());
     }
 
 }

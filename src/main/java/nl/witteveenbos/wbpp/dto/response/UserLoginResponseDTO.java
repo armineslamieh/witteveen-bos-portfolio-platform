@@ -1,6 +1,7 @@
-package nl.witteveenbos.wbpp.dto.response.auth;
+package nl.witteveenbos.wbpp.dto.response;
 
-public record LoginResponse(
+
+public record UserLoginResponseDTO(
         String token,
         Long userId,
         String username,

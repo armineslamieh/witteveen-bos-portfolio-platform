@@ -1,16 +1,8 @@
 package nl.witteveenbos.wbpp.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-@NoArgsConstructor
-@AllArgsConstructor
-@Getter
-@Setter
-public class MemberDTO {
-    private Long userId;
-    private String fullName;
-    private String role;
+public record MemberDTO(
+        Long userId,
+        String fullName,
+        String role
+) {
 }

@@ -1,4 +1,4 @@
-package nl.witteveenbos.wbpp.security;
+package nl.witteveenbos.wbpp.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
