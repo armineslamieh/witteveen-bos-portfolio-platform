@@ -12,60 +12,41 @@ import java.util.stream.Collectors;
 public class ProjectMapper {
 
     public static ProjectResponseDTO toDTO(Project project) {
-        ProjectResponseDTO dto = new ProjectResponseDTO();
+        return new ProjectResponseDTO(
+                project.getId(), project.getCode(), project.getName(),
+                project.getShortName(), project.getDescription(),
+                project.getClient() != null ? project.getClient().getName() : null,
+                project.getClient() != null ? project.getClient().getId() : null,
+                project.getLead() != null ? project.getLead().getFullName() : null,
+                project.getLead() != null ? project.getLead().getId() : null,
+                project.getPhase(),
+                project.isComplex(),
+                project.getCountry(),
+                project.getBudget(),
+                project.getBudgetSpent(),
+                project.getComplexityRating(),
+                project.getComplexityDescription(),
+                project.getMembers().stream().map(ProjectMapper::mapMember).collect(Collectors.toList())
 
-        dto.setId(project.getId());
-        dto.setCode(project.getCode());
-        dto.setName(project.getName());
-        dto.setShortName(project.getShortName());
-        dto.setDescription(project.getDescription());
-
-        if (project.getClient() != null) {
-            dto.setClientId(project.getClient().getId());
-            dto.setClientName(project.getClient().getName());
-        }
-
-        if (project.getLead() != null) {
-            dto.setLeadUserId(project.getLead().getId());
-            dto.setLeadName(project.getLead().getFullName());
-        }
-        dto.setPhase(project.getPhase());
-        if (project.isComplex()) {
-            dto.setComplexityRating(project.getComplexityRating());
-            dto.setComplexityDescription(project.getComplexityDescription());
-        }
-        dto.setCountry(project.getCountry());
-        dto.setBudget(project.getBudget());
-        dto.setBudgetSpent(project.getBudgetSpent());
-
-
-        dto.setMembers(
-                project.getMembers()
-                        .stream()
-                        .map(ProjectMapper::mapMember)
-                        .collect(Collectors.toList())
         );
-
-        return dto;
-
     }
 
     public static Project toEntity(ProjectRequestDTO dto) {
         Project project = new Project();
-        project.setName(dto.getName());
-        project.setShortName(dto.getShortName());
-        project.setDescription(dto.getDescription());
-        project.setPhase(dto.getPhase());
-        if (dto.isComplex()){
-            project.setComplexityRating(dto.getComplexityRating());
-            project.setComplexityDescription(dto.getComplexityDescription());
-        }
-        project.setCountry(dto.getCountry());
-        project.setBudget(dto.getBudget());
-        project.setBudgetSpent(dto.getBudgetSpent() != null ? dto.getBudgetSpent() : BigDecimal.ZERO);
+        project.setName(dto.name());
+        project.setShortName(dto.shortName());
+        project.setDescription(dto.description());
+        project.setPhase(dto.phase());
         if (dto.isComplex()) {
-            project.setComplexityRating(dto.getComplexityRating());
-            project.setComplexityDescription(dto.getComplexityDescription());
+            project.setComplexityRating(dto.complexityRating());
+            project.setComplexityDescription(dto.complexityDescription());
+        }
+        project.setCountry(dto.country());
+        project.setBudget(dto.budget());
+        project.setBudgetSpent(dto.budgetSpent() != null ? dto.budgetSpent() : BigDecimal.ZERO);
+        if (dto.isComplex()) {
+            project.setComplexityRating(dto.complexityRating());
+            project.setComplexityDescription(dto.complexityDescription());
         }
 
         return project;
@@ -74,10 +55,6 @@ public class ProjectMapper {
 
     // we map bc we need role too
     private static MemberDTO mapMember(ProjectMember member) {
-        MemberDTO memberDTO = new MemberDTO();
-        memberDTO.setUserId(member.getUser().getId());
-        memberDTO.setFullName(member.getUser().getFullName());
-        memberDTO.setRole(member.getMemberRole());
-        return memberDTO;
+        return new MemberDTO((member.getUser().getId()), member.getUser().getFullName(), member.getMemberRole());
     }
 }
