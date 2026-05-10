@@ -30,7 +30,6 @@ export default function ComponentCard({
                                           countryFlag,
                                           country,
                                           lead,
-                                          lastUpdated,
                                       }: ProjectCardProps) {
     return (
         <article className="w-full max-w-[380px] rounded-2xl border border-[#e5e4e7] bg-white p-5 text-left shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)]">
@@ -86,12 +85,6 @@ export default function ComponentCard({
                 </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 text-xs text-[#94a3b8]">
-                <span className="rounded-full bg-[#f4f3ec] px-2 py-1 font-bold uppercase tracking-[0.22em] text-[#8390a3]">
-                    Last updated
-                </span>
-                <span>{lastUpdated}</span>
-            </div>
         </article>
     );
 }

@@ -53,12 +53,12 @@ export default function ProjectsPage() {
         <div className="min-h-screen bg-[#F0EDE8]">
             <Header />
             <div className="p-8">
-                <div className="mb-2 mt-2 flex items-center justify-between gap-4">
+                <div className="mt-2 flex items-center justify-between gap-4">
                     <h1 className="text-2xl font-bold">All Projects</h1>
                     <NewProjectButton/>
                 </div>
 
-                <div className="flex justify-center mb-8">
+                <div className="flex justify-center mb-12">
                     <PhaseFilterTabs
                         selectedPhase={selectedPhase}
                         phaseCounts={phaseCounts}
@@ -105,7 +105,6 @@ export default function ProjectsPage() {
                                     countryFlag={flagMap[project.country] ?? ''}
                                     country={project.country}
                                     lead={project.projectLead}
-                                    lastUpdated={'Last update tracking — sprint 2'}
                                 />
                             )
                         })}
