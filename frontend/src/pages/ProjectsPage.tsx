@@ -50,69 +50,68 @@ export default function ProjectsPage() {
     })
 
     return (
-        <div className="min-h-screen bg-[#F0EDE8] p-8">
+        <div className="min-h-screen bg-[#F0EDE8]">
             <Header />
-            <div className="mb-6 mt-2 flex items-center justify-between gap-4">
-                <h1 className="text-2xl font-bold">All Projects</h1>
-                <NewProjectButton/>
-            </div>
+            <div className="p-8">
+                <div className="mb-2 mt-2 flex items-center justify-between gap-4">
+                    <h1 className="text-2xl font-bold">All Projects</h1>
+                    <NewProjectButton/>
+                </div>
 
-            <div className="flex justify-center mb-8">
-                <PhaseFilterTabs
-                    selectedPhase={selectedPhase}
-                    phaseCounts={phaseCounts}
-                    onPhaseChange={setSelectedPhase}
-                />
-            </div>
-
-            <div className="grid grid-cols-3 items-center mb-6">
-                <div className="flex items-center gap-2">
-                    <SearchBar
-                        value={searchQuery}
-                        onChange={setSearchQuery}
-                    />
-                    <DropdownFilter
-                        countries={countries}
-                        complexities={complexities}
-                        selectedCountry={selectedCountry}
-                        selectedComplexity={selectedComplexity}
-                        onCountryChange={setSelectedCountry}
-                        onComplexityChange={setSelectedComplexity}
+                <div className="flex justify-center mb-8">
+                    <PhaseFilterTabs
+                        selectedPhase={selectedPhase}
+                        phaseCounts={phaseCounts}
+                        onPhaseChange={setSelectedPhase}
                     />
                 </div>
-                <div className="flex justify-end gap-4">
-                    {/* dropdowns go here later */}
-                </div>
-            </div>
 
-            {filteredProjects.length === 0 ? (
-                <div className="text-center text-gray-500 mt-20">
-                    <p className="text-lg">No projects match the selected filters.</p>
+                <div className="grid grid-cols-3 items-center mb-6">
+                    <div className="flex items-center gap-2">
+                        <SearchBar value={searchQuery} onChange={setSearchQuery} />
+                        <DropdownFilter
+                            countries={countries}
+                            complexities={complexities}
+                            selectedCountry={selectedCountry}
+                            selectedComplexity={selectedComplexity}
+                            onCountryChange={setSelectedCountry}
+                            onComplexityChange={setSelectedComplexity}
+                        />
+                    </div>
+                    <div className="flex justify-end gap-4">
+                        {/* dropdowns go here later */}
+                    </div>
                 </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredProjects.map((project) => {
-                        const flagMap: Record<string, string> = {
-                            Netherlands: '🇳🇱',
-                            Belgium: '🇧🇪',
-                        }
-                        return (
-                            <ComponentCard
-                                key={project.code}
-                                code={String(project.code)}
-                                name={project.title}
-                                phase={project.phase}
-                                complexity={project.complexity}
-                                client={project.clientName}
-                                countryFlag={flagMap[project.country] ?? ''}
-                                country={project.country}
-                                lead={project.projectLead}
-                                lastUpdated={'Last update tracking — sprint 2'}
-                            />
-                        )
-                    })}
-                </div>
-            )}
+
+                {filteredProjects.length === 0 ? (
+                    <div className="text-center text-gray-500 mt-20">
+                        <p className="text-lg">No projects match the selected filters.</p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {filteredProjects.map((project) => {
+                            const flagMap: Record<string, string> = {
+                                Netherlands: '🇳🇱',
+                                Belgium: '🇧🇪',
+                            }
+                            return (
+                                <ComponentCard
+                                    key={project.code}
+                                    code={String(project.code)}
+                                    name={project.title}
+                                    phase={project.phase}
+                                    complexity={project.complexity}
+                                    client={project.clientName}
+                                    countryFlag={flagMap[project.country] ?? ''}
+                                    country={project.country}
+                                    lead={project.projectLead}
+                                    lastUpdated={'Last update tracking — sprint 2'}
+                                />
+                            )
+                        })}
+                    </div>
+                )}
+            </div>
         </div>
     )
 }
