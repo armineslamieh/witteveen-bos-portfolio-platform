@@ -11,7 +11,6 @@ export type ProjectCardProps = {
     countryFlag: string;
     country: string;
     lead: string;
-    lastUpdated: string;
 };
 
 const phaseBadgeStyles: Record<ProjectPhase, string> = {
