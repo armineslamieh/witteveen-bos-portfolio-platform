@@ -29,7 +29,6 @@ public record ProjectResponseDTO(
         BigDecimal budgetSpent,
         ComplexityRating complexityRating,
         String complexityDescription,
-
         List<MemberDTO> members
 ) {
 }
