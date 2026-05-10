@@ -7,6 +7,7 @@ import ProjectCodeField from "../components/phase-1/ProjectCodeField.tsx";
 import FormTextarea from "../components/common/FormTextarea.tsx";
 import ComplexityRating from "../components/phase-1/ComplexityRating.tsx";
 import FormButtons from "../components/common/FormButtons"
+import Header from "../components/dashboard/Header.tsx";
 
 function App() {
 
@@ -78,6 +79,8 @@ function App() {
 
     return (
         <>
+            <Header title={"New Request"}/>
+
             <div className="w-full max-w-2/3 bg-white rounded-2xl shadow-md p-10 mx-auto mt-10 mb-10 flex flex-col gap-5">
 
                 <ProjectCodeField code={projectCode} />

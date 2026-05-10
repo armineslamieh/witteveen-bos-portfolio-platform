@@ -51,7 +51,7 @@ export default function ProjectsPage() {
 
     return (
         <div className="min-h-screen bg-[#F0EDE8]">
-            <Header />
+            <Header title={'Projects'}/>
             <div className="p-8">
                 <div className="mt-2 flex items-center justify-between gap-4">
                     <h1 className="text-2xl font-bold">All Projects</h1>
