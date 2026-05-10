@@ -22,6 +22,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/wbpp
       SPRING_DATASOURCE_USERNAME: wbpp_user
       SPRING_DATASOURCE_PASSWORD: wbpp_pass
+      WBPP_JWT_SECRET: ${WBPP_JWT_SECRET:-wbpp-dev-secret-key-at-least-32-characters-long}
+      WBPP_JWT_EXPIRY_HOURS: ${WBPP_JWT_EXPIRY_HOURS:-8}
     depends_on:
       db:
         condition: service_healthy

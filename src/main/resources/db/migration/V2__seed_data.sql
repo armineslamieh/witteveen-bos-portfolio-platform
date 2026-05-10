@@ -9,11 +9,10 @@ INSERT INTO clients (name, email, phone) VALUES
     ('Rijkswaterstaat', 'contact@rijkswaterstaat.nl', '+31 70 000 0000');
 
 -- ── 2. Users (one per role) ───────────────────────────────
--- Passwords are all 'password123' — replace with real bcrypt hashes in production
 INSERT INTO users (username, full_name, email, password_hash, role) VALUES
-    ('j.bakker',    'Jan Bakker',    'j.bakker@wbpp.nl',    '$2a$10$examplehashDirector000000000000000000000', 'DIRECTOR'),
-    ('s.visser',    'Sara Visser',   's.visser@wbpp.nl',    '$2a$10$examplehashLeader0000000000000000000000', 'PROJECT_LEADER'),
-    ('m.hassan',    'Mohamed Hassan','m.hassan@wbpp.nl',    '$2a$10$examplehashMember0000000000000000000000', 'TEAM_MEMBER');
+    ('j.bakker',    'Jan Bakker',    'j.bakker@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'DIRECTOR'),
+    ('s.visser',    'Sara Visser',   's.visser@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'PROJECT_LEADER'),
+    ('m.hassan',    'Mohamed Hassan','m.hassan@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'TEAM_MEMBER');
 
 -- ── 3. Projects ───────────────────────────────────────────
 

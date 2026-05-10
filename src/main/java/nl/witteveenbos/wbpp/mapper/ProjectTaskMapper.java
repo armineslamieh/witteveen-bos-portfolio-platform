@@ -5,18 +5,9 @@ import nl.witteveenbos.wbpp.dto.response.ProjectTaskResponseDTO;
 
 public class ProjectTaskMapper {
 
-    public static ProjectTaskResponseDTO toDTO(ProjectTask task){
-       ProjectTaskResponseDTO projectTaskResponseDTO=new ProjectTaskResponseDTO();
+    public static ProjectTaskResponseDTO toDTO(ProjectTask task) {
 
-        projectTaskResponseDTO.setId(task.getId());
-        projectTaskResponseDTO.setTitle(task.getTitle());
-        projectTaskResponseDTO.setDescription(task.getDescription());
-        projectTaskResponseDTO.setDone(task.getDone());
-        if (task.getAssignee() != null) {
-            projectTaskResponseDTO.setAssigneeId(task.getAssignee().getId());
-            projectTaskResponseDTO.setAssigneeName(task.getAssignee().getFullName());
-        }
-
-        return projectTaskResponseDTO;
+        return new ProjectTaskResponseDTO(task.getId(), task.getTitle(), task.getDescription(), task.getDone(), task.getAssignee() != null ? task.getAssignee().getId() : null,
+                task.getAssignee() != null ? task.getAssignee().getFullName() : null);
     }
 }
