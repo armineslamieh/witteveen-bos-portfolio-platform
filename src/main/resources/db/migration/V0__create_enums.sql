@@ -3,6 +3,8 @@
 -- Create PostgreSQL ENUM types (must run first)
 -- ============================================================
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 -- User roles enum
 CREATE TYPE user_role AS ENUM ('PROJECT_LEADER', 'DIRECTOR', 'TEAM_MEMBER');
 

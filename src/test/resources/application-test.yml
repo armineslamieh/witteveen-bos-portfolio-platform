@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: wbpp-backend
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+wbpp:
+  jwt:
+    secret: test-secret-key-for-jwt-testing-purposes-only-do-not-use-in-production
+    expiry-hours: 8
