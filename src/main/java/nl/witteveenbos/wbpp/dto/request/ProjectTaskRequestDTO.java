@@ -1,15 +1,16 @@
 package nl.witteveenbos.wbpp.dto.request;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
-@NoArgsConstructor
-@Getter
-@Setter
-public class ProjectTaskRequestDTO {
-    private String title;
-    private String description;
-    private Long assigneeId;
+public record ProjectTaskRequestDTO(
+        @NotNull
+        Long projectId,
+        String title,
+        @NotNull
+        @Size(max = 500)
 
+        String description,
+        Long assigneeId
+) {
 }

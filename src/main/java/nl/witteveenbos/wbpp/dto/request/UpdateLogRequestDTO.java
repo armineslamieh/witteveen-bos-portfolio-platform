@@ -1,14 +1,10 @@
 package nl.witteveenbos.wbpp.dto.request;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.validation.constraints.NotNull;
 
-@NoArgsConstructor
-@Getter
-@Setter
-public class UpdateLogRequestDTO {
-
-    private String content;
-    private Long authorId;
+public record UpdateLogRequestDTO(
+        @NotNull
+        Long projectId,
+        String content,
+        Long authorId) {
 }

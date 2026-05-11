@@ -1,13 +1,13 @@
 package nl.witteveenbos.wbpp.service;
 
 import nl.witteveenbos.wbpp.domain.*;
-import nl.witteveenbos.wbpp.dto.request.ProjectRequestDTO;
-import nl.witteveenbos.wbpp.dto.request.ProjectTaskRequestDTO;
-import nl.witteveenbos.wbpp.dto.request.UpdateLogRequestDTO;
+import nl.witteveenbos.wbpp.dto.request.*;
 import nl.witteveenbos.wbpp.dto.response.ProjectResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.ProjectRiskResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectTaskResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.UpdateLogResponseDTO;
 import nl.witteveenbos.wbpp.mapper.ProjectMapper;
+import nl.witteveenbos.wbpp.mapper.ProjectRiskMapper;
 import nl.witteveenbos.wbpp.mapper.ProjectTaskMapper;
 import nl.witteveenbos.wbpp.mapper.UpdateLogMapper;
 import nl.witteveenbos.wbpp.repository.ClientRepository;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProjectService {
@@ -36,16 +35,21 @@ public class ProjectService {
     public ProjectResponseDTO createProject(ProjectRequestDTO projectRequestDTO) {
         Project project = ProjectMapper.toEntity(projectRequestDTO);
 
-        Client client = findClientById(projectRequestDTO.getClientId());
+        Client client = findClientById(projectRequestDTO.clientId());
         project.setClient(client);
 
 
-        User lead = findUserById(projectRequestDTO.getLeadUserId());
+        User lead = findUserById(projectRequestDTO.leadUserId());
         project.setLead(lead);
         project.addMember(lead, UserRole.PROJECT_LEADER);
 
-        if (projectRequestDTO.getMemberIds() != null && !projectRequestDTO.getMemberIds().isEmpty()) {
-            for (Long userId : projectRequestDTO.getMemberIds()) {
+        if (projectRequestDTO.isComplex()) {
+            project.setComplexityRating(projectRequestDTO.complexityRating());
+            project.setComplexityDescription(projectRequestDTO.complexityDescription());
+        }
+
+        if (projectRequestDTO.memberIds() != null && !projectRequestDTO.memberIds().isEmpty()) {
+            for (Long userId : projectRequestDTO.memberIds()) {
                 User user = findUserById(userId);
 
                 if (!user.getId().equals(lead.getId())) {
@@ -116,27 +120,42 @@ public class ProjectService {
     }
 
 
-    public ProjectTaskResponseDTO addTaskToProject(Long projectId, ProjectTaskRequestDTO projectTaskRequestDTO) {
-        Project project = getProjectById(projectId);
+    public ProjectTaskResponseDTO addTaskToProject(ProjectTaskRequestDTO projectTaskRequestDTO) {
+        Project project = getProjectById(projectTaskRequestDTO.projectId());
         User assignee = null;
-        if (projectTaskRequestDTO.getAssigneeId() != null) {
-            assignee = userRepository.findById(projectTaskRequestDTO.getAssigneeId()).orElseThrow(() -> new RuntimeException("User not found"));
+        if (projectTaskRequestDTO.assigneeId() != null) {
+            assignee = userRepository.findById(projectTaskRequestDTO.assigneeId()).orElseThrow(() -> new RuntimeException("User not found"));
 
         }
 
         ProjectTask task = new ProjectTask();
-        task.setTitle(projectTaskRequestDTO.getTitle());
-        task.setDescription(projectTaskRequestDTO.getDescription());
+        task.setTitle(projectTaskRequestDTO.title());
+        task.setDescription(projectTaskRequestDTO.description());
         task.setProject(project);
         task.setAssignee(assignee);
 
-        project.getTasks().add(task);
+        project.addTask(task);
         Project saved = projectRepository.save(project);
 
         ProjectTask savedTask = saved.getTasks().get(saved.getTasks().size() - 1);
         return ProjectTaskMapper.toDTO(savedTask);
     }
 
+
+    public ProjectRiskResponseDTO addRiskToProject(ProjectRiskRequestDTO projectRiskRequestDTO) {
+        Project project = getProjectById(projectRiskRequestDTO.projectId());
+
+        ProjectRisk projectRisk = new ProjectRisk();
+        projectRisk.setDescription(projectRiskRequestDTO.description());
+        projectRisk.setSeverity(projectRiskRequestDTO.severity());
+        project.addRisk(projectRisk);
+        Project saved = projectRepository.save(project);
+
+        ProjectRisk savedRisk = saved.getProjectRisksList().get(saved.getProjectRisksList().size() - 1);
+        return ProjectRiskMapper.toDTO(savedRisk);
+
+
+    }
 
     public ProjectResponseDTO advancePhaseOfProject(Long id) {
         Project project = getProjectById(id);
@@ -166,18 +185,18 @@ public class ProjectService {
     }
 
 
-    public UpdateLogResponseDTO addLogToProject(Long projectId, UpdateLogRequestDTO updateLogRequestDTO) {
-        Project project = getProjectById(projectId);
+    public UpdateLogResponseDTO addLogToProject(UpdateLogRequestDTO updateLogRequestDTO) {
+        Project project = getProjectById(updateLogRequestDTO.projectId());
         User user = null;
-        if (updateLogRequestDTO.getAuthorId() != null) {
-            user = findUserById(updateLogRequestDTO.getAuthorId());
+        if (updateLogRequestDTO.authorId() != null) {
+            user = findUserById(updateLogRequestDTO.authorId());
         }
 
 
         UpdateLog newLog = new UpdateLog();
         newLog.setAuthor(user);
         newLog.setProject(project);
-        newLog.setContent(updateLogRequestDTO.getContent());
+        newLog.setContent(updateLogRequestDTO.content());
         project.getLogs().add(newLog);
         projectRepository.save(project);
 
@@ -186,10 +205,10 @@ public class ProjectService {
     }
 
 
-    public ProjectResponseDTO checkItemOfProject(Long projectId, String itemKey) {
-        Project project = getProjectById(projectId);
+    public ProjectResponseDTO checkItemOfProject(ClosureChecklistItemRequestDTO closureChecklistItemRequestDTO) {
+        Project project = getProjectById(closureChecklistItemRequestDTO.projectId());
 
-        ClosureChecklistItem item = project.getClosureChecklist().stream().filter(i -> i.getItem().equals(itemKey)).findFirst().orElseThrow(() -> new RuntimeException("Checklist item not found "));
+        ClosureChecklistItem item = project.getClosureChecklist().stream().filter(i -> i.getItem().equals(closureChecklistItemRequestDTO.item())).findFirst().orElseThrow(() -> new RuntimeException("Checklist item not found "));
         item.check();
         Project saved = projectRepository.save(project);
 

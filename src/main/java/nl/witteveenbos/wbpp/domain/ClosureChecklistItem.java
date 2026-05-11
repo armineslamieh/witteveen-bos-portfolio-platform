@@ -2,8 +2,14 @@ package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
 @Table(name = "closure_checklist")
 public class ClosureChecklistItem {
 
@@ -21,30 +27,6 @@ public class ClosureChecklistItem {
 
     private Boolean checked = false;
 
-    @Column(name = "checked_at")
-    private java.time.LocalDateTime checkedAt;
-
-    // ── Constructors ───────────────────────────────────────
-
-    public ClosureChecklistItem() {}
-
-    // ── Getters and Setters ────────────────────────────────
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Project getProject() { return project; }
-    public void setProject(Project project) { this.project = project; }
-
-    public String getItem() { return item; }
-    public void setItem(String item) { this.item = item; }
-
-    public Boolean getChecked() { return checked; }
-    public void setChecked(Boolean checked) { this.checked = checked; }
-
-    public java.time.LocalDateTime getCheckedAt() { return checkedAt; }
-    public void setCheckedAt(java.time.LocalDateTime checkedAt) { this.checkedAt = checkedAt; }
-
     // ── Business methods ───────────────────────────────────
 
     public boolean isChecked() {
@@ -53,6 +35,5 @@ public class ClosureChecklistItem {
 
     public void check() {
         this.checked = true;
-        this.checkedAt = java.time.LocalDateTime.now();
     }
 }

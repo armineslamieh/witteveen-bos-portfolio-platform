@@ -2,8 +2,16 @@ package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "project_members")
 public class ProjectMember {
 
@@ -24,29 +32,12 @@ public class ProjectMember {
     @Column(name = "member_role", nullable = false, length = 30)
     private String memberRole = "TEAM_MEMBER";
 
-    // ── Constructors ───────────────────────────────────────
+    public ProjectMember(Project project, User user, String role) {
+        this.project = project;
+        this.user = user;
+        this.memberRole = role;
 
-    public ProjectMember() {}
-
-    public ProjectMember(Project project, User user, String memberRole) {
-        this.project    = project;
-        this.user       = user;
-        this.memberRole = memberRole;
-
-        //this.id         = new ProjectMemberId(project.getId(), user.getId());
+        this.id = new ProjectMemberId(project.getId(), user.getId());
     }
 
-    // ── Getters and Setters ────────────────────────────────
-
-    public ProjectMemberId getId() { return id; }
-    public void setId(ProjectMemberId id) { this.id = id; }
-
-    public Project getProject() { return project; }
-    public void setProject(Project project) { this.project = project; }
-
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-
-    public String getMemberRole() { return memberRole; }
-    public void setMemberRole(String memberRole) { this.memberRole = memberRole; }
 }
