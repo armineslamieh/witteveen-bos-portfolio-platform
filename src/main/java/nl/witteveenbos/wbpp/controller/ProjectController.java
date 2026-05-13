@@ -3,6 +3,8 @@ package nl.witteveenbos.wbpp.controller;
 
 import lombok.AllArgsConstructor;
 import nl.witteveenbos.wbpp.service.ProjectService;
+import nl.witteveenbos.wbpp.dto.request.ProjectRequestDTO;
+import nl.witteveenbos.wbpp.dto.response.ProjectResponseDTO;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,7 +18,7 @@ public class ProjectController {
     private final ProjectService projectService;
 
     @PostMapping
-    public ProjectResponseDTO2 createProject(@RequestBody ProjectRequestDTO2 projectRequestDTO) {
+    public ProjectResponseDTO createProject(@RequestBody ProjectRequestDTO projectRequestDTO) {
         return projectService.createProject(projectRequestDTO);
     }
 }

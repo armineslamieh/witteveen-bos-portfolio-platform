@@ -14,6 +14,7 @@ import nl.witteveenbos.wbpp.repository.ClientRepository;
 import nl.witteveenbos.wbpp.repository.ProjectRepository;
 import nl.witteveenbos.wbpp.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,12 +24,14 @@ public class ProjectService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
     private final ClientRepository clientRepository;
+    private final PhaseApprovalService phaseApprovalService;
 
 
-    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository) {
+    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, PhaseApprovalService phaseApprovalService) {
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.clientRepository = clientRepository;
+        this.phaseApprovalService = phaseApprovalService;
     }
 
 
@@ -157,12 +160,31 @@ public class ProjectService {
 
     }
 
-    public ProjectResponseDTO advancePhaseOfProject(Long id) {
-        Project project = getProjectById(id);
-        project.advancePhase();
+    /**
+     * Request a phase transition for approval by the DEPARTMENT_LEADER.
+     * Does NOT immediately advance the phase.
+     * Returns the pending approval request details.
+     * 
+     * The actual phase advance happens when the DEPARTMENT_LEADER approves the request.
+     */
+    public Object advancePhaseOfProject(Long projectId, Long requestedByUserId) {
+        Project project = getProjectById(projectId);
+        Phase nextPhase = project.getPhase().next();
+        
+        // Request an approval; returns ApprovalResponseDTO
+        return phaseApprovalService.requestApproval(projectId, nextPhase, requestedByUserId);
+    }
 
-        Project saved = projectRepository.save(project);
-        return ProjectMapper.toDTO(saved);
+    /**
+     * Internal method: directly advance the project phase without approval gate.
+     * Called ONLY by PhaseApprovalService when an approval is confirmed.
+     * 
+     * Package-level visibility ensures it's not called externally.
+     */
+    static void advancePhaseInternal(Project project) {
+        if (project != null) {
+            project.advancePhase();
+        }
     }
 
 

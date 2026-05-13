@@ -12,7 +12,8 @@ INSERT INTO clients (name, email, phone) VALUES
 INSERT INTO users (username, full_name, email, password_hash, role) VALUES
     ('j.bakker',    'Jan Bakker',    'j.bakker@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'DIRECTOR'),
     ('s.visser',    'Sara Visser',   's.visser@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'PROJECT_LEADER'),
-    ('m.hassan',    'Mohamed Hassan','m.hassan@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'TEAM_MEMBER');
+    ('m.hassan',    'Mohamed Hassan','m.hassan@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'TEAM_MEMBER'),
+    ('a.vermeulen', 'Annette Vermeulen', 'a.vermeulen@wbpp.nl', crypt('password123', gen_salt('bf', 12)), 'DEPARTMENT_LEADER');
 
 -- ── 3. Projects ───────────────────────────────────────────
 

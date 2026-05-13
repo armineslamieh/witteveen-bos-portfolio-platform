@@ -95,6 +95,30 @@ CREATE TABLE project_documents
 
 );
 
+-- ============================================================
+-- Phase approval requests (moved from V3 — approve workflow)
+-- Audit trail for phase transitions and approval state
+CREATE TABLE phase_approval_requests
+(
+    id              BIGSERIAL PRIMARY KEY,
+    project_id      BIGINT      NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    from_phase      phase_type  NOT NULL,
+    to_phase        phase_type  NOT NULL,
+    requested_by    BIGINT      NOT NULL REFERENCES users (id),
+    reviewed_by     BIGINT,
+    status          VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    comment         TEXT,
+    requested_at    TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at     TIMESTAMP,
+    CONSTRAINT fk_reviewed_by FOREIGN KEY (reviewed_by) REFERENCES users (id)
+);
+
+-- Indexes for approval queries
+CREATE INDEX idx_phase_approvals_status ON phase_approval_requests (status);
+CREATE INDEX idx_phase_approvals_project ON phase_approval_requests (project_id);
+CREATE INDEX idx_phase_approvals_project_status ON phase_approval_requests (project_id, status);
+CREATE INDEX idx_phase_approvals_requested_at ON phase_approval_requests (requested_at DESC);
+
 CREATE TABLE evaluations
 (
     id                    BIGSERIAL PRIMARY KEY,
