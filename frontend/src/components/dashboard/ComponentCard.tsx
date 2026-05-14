@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom';
+
 export type ProjectPhase = "New" | "Proposal" | "Execution" | "Evaluation";
 
 export type ProjectComplexity = "Complex" | "Non-complex";
@@ -11,6 +13,8 @@ export type ProjectCardProps = {
     countryFlag: string;
     country: string;
     lead: string;
+    projectId?: string;
+    hasPendingApproval?: boolean;
 };
 
 const phaseBadgeStyles: Record<ProjectPhase, string> = {
@@ -29,9 +33,22 @@ export default function ComponentCard({
                                           countryFlag,
                                           country,
                                           lead,
+                                          projectId,
+                                          hasPendingApproval,
                                       }: ProjectCardProps) {
+    const navigate = useNavigate();
+
+    const handleClick = () => {
+        if (projectId) {
+            navigate(`/projects/${projectId}`);
+        }
+    };
+
     return (
-        <article className="w-full max-w-[380px] rounded-2xl border border-[#e5e4e7] bg-white p-5 text-left shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)]">
+        <article 
+            onClick={handleClick}
+            className="w-full max-w-[380px] rounded-2xl border border-[#e5e4e7] bg-white p-5 text-left shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)] cursor-pointer hover:shadow-lg transition-shadow"
+        >
             <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
                     <p className="text-xs font-bold tracking-[0.3em] text-[#8390a3]">
@@ -84,6 +101,12 @@ export default function ComponentCard({
                 </div>
             </div>
 
+            {hasPendingApproval && (
+                <div className="mt-3 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800 font-medium flex items-center gap-2">
+                    <span>⏳</span>
+                    <span>Pending Approval</span>
+                </div>
+            )}
         </article>
     );
 }
