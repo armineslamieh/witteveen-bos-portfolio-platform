@@ -1,5 +1,5 @@
 // src/routes/AppRoutes.tsx
-import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom"
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom"
 
 import NewProjectPage from "../pages/NewProjectPage";
 import ProjectsPage from "../pages/ProjectsPage.tsx";
@@ -23,10 +23,9 @@ const AppRoutes = () => {
             <Routes>
                 <Route path="/login" element={<LogInPage />} />
                 <Route element={<Layout />}>
-                    <Route path="/projects" element={<ProjectsPage />} />
+                    <Route path="/" element={<ProjectsPage />} />
                     <Route path="/new-project" element={<NewProjectPage />} />
                 </Route>
-                <Route path="/" element={<Navigate to="/login" replace />} />
             </Routes>
         </BrowserRouter>
     )

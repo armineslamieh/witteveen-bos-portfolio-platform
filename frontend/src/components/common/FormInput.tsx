@@ -5,10 +5,9 @@ type Props = {
     placeholder?: string
     required?: boolean
     className?: string
-    type?: React.HTMLInputTypeAttribute
 }
 
-const FormInput = ({ label, value, onChange, placeholder, required, className, type = 'text' }: Props) => {
+const FormInput = ({ label, value, onChange, placeholder, required, className }: Props) => {
     return (
         <div className="flex flex-col gap-1">
 
@@ -22,7 +21,7 @@ const FormInput = ({ label, value, onChange, placeholder, required, className, t
 
 
             <input
-                type={type}
+                type="text"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}

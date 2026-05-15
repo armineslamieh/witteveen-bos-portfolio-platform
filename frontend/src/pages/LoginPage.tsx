@@ -10,7 +10,7 @@ export default function LogInPage() {
     const navigate = useNavigate()
 
     function handleSubmit() {
-        navigate('/projects', { replace: true })
+        navigate('/', { replace: true })
     }
 
     return (
@@ -25,14 +25,22 @@ export default function LogInPage() {
                     placeholder={'you@example.com'}
                     required
                 />
-                <FormInput
-                    label={'password'}
-                    type="password"
-                    value={password}
-                    onChange={setPassword}
-                    placeholder={'••••••••'}
-                    required
-                />
+                <div className="flex flex-col gap-1">
+                    <label
+                        style={{ letterSpacing: '1.54px' }}
+                        className="text-[11px] font-bold text-[#3B4A57] uppercase"
+                    >
+                        password <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder={'••••••••'}
+                        className="w-full p-3 rounded-lg bg-[#e8e2da] border border-transparent outline-none focus:border-accent text-[#1d3c4b] placeholder:text-[#b0a89f]"
+                        required
+                    />
+                </div>
                 <FormButtons
                     onCancel={() => {
                         setEmail('')

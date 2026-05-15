@@ -32,12 +32,12 @@ export default function Sidebar() {
             style={{ backgroundColor: "rgb(0, 93, 118)" }}
         >
             <button
-                onClick={() => navigate("/projects")}
+                onClick={() => navigate("/")}
                 className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all
-          ${isActive("/projects") ? "bg-white/20 ring-1 ring-white/25" : "hover:bg-white/10"}`}
+          ${isActive("/") ? "bg-white/20 ring-1 ring-white/25" : "hover:bg-white/10"}`}
             >
-                <HomeIcon active={isActive("/projects")} />
-                {isActive("/projects") && (
+                <HomeIcon active={isActive("/")} />
+                {isActive("/") && (
                     <span className="absolute -right-0.5 top-1/2 -translate-y-1/2 w-[3px] h-[18px] rounded-full bg-white/90" />
                 )}
             </button>
