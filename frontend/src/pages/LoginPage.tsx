@@ -10,7 +10,7 @@ export default function LogInPage() {
     const navigate = useNavigate()
 
     function handleSubmit() {
-        navigate('/', { replace: true })
+        navigate('/projects', { replace: true })
     }
 
     return (
