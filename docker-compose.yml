@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: wbpp-db
+    environment:
+      POSTGRES_DB: wbpp
+      POSTGRES_USER: wbpp_user
+      POSTGRES_PASSWORD: wbpp_pass
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - wbpp-network
+
+  app:
+    build: .
+    container_name: wbpp-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/wbpp
+      SPRING_DATASOURCE_USERNAME: wbpp_user
+      SPRING_DATASOURCE_PASSWORD: wbpp_pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+      WBPP_JWT_SECRET: ${WBPP_JWT_SECRET:-wbpp-dev-secret-key-at-least-32-characters-long}
+      WBPP_JWT_EXPIRY_HOURS: ${WBPP_JWT_EXPIRY_HOURS:-8}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - wbpp-network
+    restart: unless-stopped
+
+volumes:
+  db-data:
+
+networks:
+  wbpp-network:
+    driver: bridge

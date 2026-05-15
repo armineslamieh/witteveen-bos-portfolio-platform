@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: wbpp
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/wbpp}
+    username: ${SPRING_DATASOURCE_USERNAME:wbpp_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:wbpp_pass}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate        # Flyway owns the schema — never let JPA modify it
+    open-in-view: false         # Prevent lazy-load issues in controllers
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        use_jdbc_metadata_defaults: false
+        format_sql: true
+    show-sql: false             # Set true during debugging only
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+wbpp:
+  jwt:
+    secret: ${WBPP_JWT_SECRET:wbpp-dev-secret-key-at-least-32-characters-long}
+    expiry-hours: ${WBPP_JWT_EXPIRY_HOURS:8}
+  cors:
+    allowed-origins:
+      - http://localhost:5173    # Vite dev server
+      - http://localhost:4173    # Vite preview
+
+logging:
+  level:
+    nl.witteveenbos.wbpp: DEBUG
+    org.springframework.security: INFO
+    org.flywaydb: INFO
+
+---
+# ── Production profile ──────────────────────────────────
+spring:
+  config:
+    activate:
+      on-profile: prod
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    nl.witteveenbos.wbpp: INFO
+    root: WARN
