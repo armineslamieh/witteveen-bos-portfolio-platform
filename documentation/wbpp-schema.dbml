@@ -1,0 +1,206 @@
+// WBPP Backend Database Schema
+// Generated for dbdiagram.io visualization
+// Database: PostgreSQL with native ENUM types
+
+Enum user_role {
+  PROJECT_LEADER
+  DIRECTOR
+  TEAM_MEMBER
+}
+
+Enum phase_type {
+  NEW_REQUEST
+  PROPOSAL
+  EXECUTION
+  EVALUATION
+  DONE
+}
+
+Enum project_type_enum {
+  COMPLEX
+  NON_COMPLEX
+}
+
+Enum severity_type {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+Enum lesson_type_enum {
+  WENT_WELL
+  WENT_WRONG
+  IMPROVEMENT
+}
+
+Table users {
+  id bigserial [pk]
+  username varchar(100) [not null, unique]
+  full_name varchar(200) [not null]
+  email varchar(200) [not null, unique]
+  password_hash varchar(255) [not null]
+  role user_role [not null, default: 'PROJECT_LEADER']
+  active boolean [not null, default: true]
+
+  indexes {
+    (username)
+    (email)
+  }
+}
+
+Table clients {
+  id bigserial [pk]
+  name varchar(200) [not null]
+  email varchar(200)
+  phone varchar(50)
+
+
+  indexes {
+    (name)
+  }
+}
+
+Table projects {
+  id bigserial [pk]
+  code integer [not null, unique, note: '5-digit auto-generated code (10000-99999)']
+  name varchar(300) [not null]
+  short_name varchar(50)
+  description varchar(500)
+  complexity_description varchar(500)
+  complexity_rating varchar(20)
+  phase phase_type [not null, default: 'NEW_REQUEST']
+  project_type project_type_enum
+  country varchar(100)
+  client_id bigint [ref: > clients.id]
+  lead_user_id bigint [ref: > users.id]
+  budget numeric(14,2)
+  budget_spent numeric(14,2) [not null, default: 0]
+  closed_by_id bigint [ref: > users.id]
+
+  indexes {
+    (code)
+    (phase)
+    (lead_user_id)
+    (client_id)
+  }
+}
+
+Table project_members {
+  project_id bigint [ref: > projects.id]
+  user_id bigint [ref: > users.id]
+  member_role varchar(30) [not null, default: 'TEAM_MEMBER']
+
+  indexes {
+    (project_id, user_id) [pk]
+  }
+}
+
+Table project_partners {
+  id bigserial [pk]
+  project_id bigint [not null, ref: > projects.id]
+  name varchar(200) [not null]
+  scope text
+  created_at timestamp [not null, default: `NOW()`]
+
+  indexes {
+    (project_id)
+  }
+}
+
+Table project_tasks {
+  id bigserial [pk]
+  project_id bigint [not null, ref: > projects.id]
+  title varchar(300) [not null]
+  description text
+  assignee_id bigint [ref: > users.id]
+  done boolean [not null, default: false]
+  created_at timestamp [not null, default: `NOW()`]
+  completed_at timestamp
+
+  indexes {
+    (project_id)
+    (assignee_id)
+  }
+}
+
+Table update_logs {
+  id bigserial [pk]
+  project_id bigint [not null, ref: > projects.id]
+  author_id bigint [ref: > users.id]
+  content text [not null]
+  created_at timestamp [not null, default: `NOW()`]
+
+  indexes {
+    (project_id)
+    (author_id)
+  }
+}
+
+Table project_risks {
+  id bigserial [pk]
+  project_id bigint [not null, ref: > projects.id]
+  description text [not null]
+  severity severity_type [not null, default: 'MEDIUM']
+  created_at timestamp [not null, default: `NOW()`]
+
+  indexes {
+    (project_id)
+  }
+}
+
+Table project_documents {
+  id bigserial [pk]
+  project_id bigint [not null, ref: > projects.id]
+  file_name varchar(300)
+  url text
+  uploaded_by bigint [ref: > users.id]
+  created_at timestamp [not null, default: `NOW()`]
+
+  indexes {
+    (project_id)
+  }
+}
+
+Table evaluations {
+  id bigserial [pk]
+  project_id bigint [not null, unique, ref: > projects.id]
+  rating_quality smallint [note: '1-5']
+  rating_client smallint [note: '1-5']
+  rating_budget smallint [note: '1-5']
+  rating_schedule smallint [note: '1-5']
+  rating_team smallint [note: '1-5']
+  client_feedback text
+  final_budget_spent numeric(14,2)
+  final_duration_months smallint
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp
+
+  indexes {
+    (project_id)
+  }
+}
+
+Table lessons {
+  id bigserial [pk]
+  project_id bigint [not null, ref: > projects.id]
+  lesson_type lesson_type_enum [not null]
+  description text [not null]
+  created_at timestamp [not null, default: `NOW()`]
+
+  indexes {
+    (project_id)
+    (lesson_type)
+  }
+}
+
+Table closure_checklist {
+  id bigserial [pk]
+  project_id bigint [not null, ref: > projects.id]
+  item_key varchar(100) [not null, note: 'e.g. FINAL_REPORT, CLIENT_SIGNOFF']
+  checked boolean [not null, default: false]
+  checked_at timestamp
+
+  indexes {
+    (project_id, item_key) [unique]
+  }
+}

@@ -1,0 +1,41 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Node/Frontend
+node_modules/
+frontend/node_modules/
+npm-debug.log
+yarn-error.log
+.next
+.nuxt
+dist
+build
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+
+# Maven
+target/
+.m2
+
+# Test & Coverage
+coverage/
+.nyc_output
+
+# Environment
+.env
+.env.local
+
+# Misc
+README.md
+LICENSE
+.github
+documentation
