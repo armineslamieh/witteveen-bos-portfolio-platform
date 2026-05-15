@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+
+body {
+  margin: 0;
+    background-color: var(--color-bg-main);
+
+}
+
+* {
+    font-family: "Inter", sans-serif;
+}
+
+@theme {
+    --color-bg-main: #f0ebe4;
+    --color-bg-input: #e8e2da;
+    --color-sidebar: #1d3c4b;
+    --color-accent: #1d6b7a;
+    --color-accent-light: #e8f4f5;
+    --color-border: #d9d2c9;
+    --color-btn-primary: #1d3c4b;
+
+    --font-sans: "Inter", sans-serif;
+}
