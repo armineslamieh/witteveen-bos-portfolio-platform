@@ -9,7 +9,7 @@ export type Severity = 'HIGH' | 'MEDIUM' | 'LOW';
 export type UserRole = 'PROJECT_LEADER' | 'PROJECT_MANAGER' | 'DIRECTOR' | 'TEAM_MEMBER' | 'DEPARTMENT_LEADER';
 
 /**
- * Risk Input for initial risks during NEW_REQUEST→PROPOSAL approval
+ * Risk Input for initial risks during NEW_REQUEST to PROPOSAL approval
  */
 export interface RiskInput {
   description: string;

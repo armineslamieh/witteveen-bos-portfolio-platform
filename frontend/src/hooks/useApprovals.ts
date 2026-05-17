@@ -26,12 +26,13 @@ import { toast } from 'sonner';
  * Fetch all pending approval requests
  * Refetches every 30 seconds for real-time updates
  */
-export const usePendingApprovals = () => {
+export const usePendingApprovals = (enabled = true) => {
   return useQuery({
     queryKey: ['approvals', 'pending'],
     queryFn: getPendingApprovals,
     refetchInterval: 30 * 1000, // 30s
     staleTime: 10 * 1000, // 10s
+    enabled,
   });
 };
 
@@ -79,9 +80,7 @@ export const useApproveRequest = () => {
         queryKey: ['projects', data.projectId],
       });
 
-      toast.success(
-        `Approved — project moved to ${data.toPhase}`
-      );
+      toast.success(`Approved - project moved to ${data.toPhase}`);
     },
     onError: (error: any) => {
       const message = error.response?.data?.message || 'Failed to approve request';

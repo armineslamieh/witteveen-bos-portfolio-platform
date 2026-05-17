@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Header from '../components/dashboard/Header.tsx'
 import FormInput from '../components/common/FormInput.tsx'
@@ -22,13 +22,7 @@ export default function LoginPage() {
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const navigate = useNavigate()
-    const { setUser, user } = useAuthStore()
-
-    useEffect(() => {
-        if (user) {
-            navigate('/', { replace: true })
-        }
-    }, [navigate, user])
+    const { setUser } = useAuthStore()
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
@@ -88,7 +82,7 @@ export default function LoginPage() {
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder={'••••••••'}
+                            placeholder={'password'}
                             className="w-full p-3 rounded-lg bg-[#e8e2da] border border-transparent outline-none focus:border-accent text-[#1d3c4b] placeholder:text-[#b0a89f]"
                             required
                             autoComplete="current-password"

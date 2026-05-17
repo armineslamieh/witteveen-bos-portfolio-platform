@@ -90,7 +90,7 @@ const ProjectDetailPage: React.FC = () => {
             onClick={() => navigate('/')}
             className="text-blue-600 hover:text-blue-700 mb-4 text-sm font-medium"
           >
-            ← Back to Projects
+            Back to Projects
           </button>
           <div className="bg-white rounded-lg shadow p-6 mb-6">
             <div className="flex items-start justify-between mb-4">

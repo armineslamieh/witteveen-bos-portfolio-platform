@@ -43,7 +43,7 @@ export const ApprovalStatusBanner: React.FC<ApprovalStatusBannerProps> = ({
             Awaiting Department Leader Approval
           </p>
           <p className="text-sm text-yellow-700 mt-1">
-            {latestApproval.fromPhase.replace('_', ' ')} →{' '}
+            {latestApproval.fromPhase.replace('_', ' ')} to{' '}
             {latestApproval.toPhase.replace('_', ' ')}
           </p>
           <p className="text-xs text-yellow-600 mt-1">

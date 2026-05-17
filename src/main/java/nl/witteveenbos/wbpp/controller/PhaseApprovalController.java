@@ -114,13 +114,11 @@ public class PhaseApprovalController {
      * 
      * GET /api/approvals/pending
      * 
-     * Role: DEPARTMENT_LEADER
-     * 
      * Returns: List<ApprovalResponseDTO> of all PENDING requests across all projects
      */
-    @GetMapping("/api/approvals/pending")
-    @PreAuthorize("hasRole('DEPARTMENT_LEADER')")
+    @GetMapping("/api/approvals/queue")
     public List<ApprovalResponseDTO> getPendingApprovals() {
+        System.out.println("TRACE approvals queue controller invoked");
         return phaseApprovalService.getPendingRequests();
     }
 

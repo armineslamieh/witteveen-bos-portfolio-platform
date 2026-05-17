@@ -6,6 +6,20 @@
 import { create } from 'zustand';
 import type { AuthUser, UserRole } from '../types/approval';
 
+const parseStoredUser = (): AuthUser | null => {
+  const raw = localStorage.getItem('user');
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(raw) as AuthUser;
+  } catch {
+    localStorage.removeItem('user');
+    return null;
+  }
+};
+
 interface AuthStore {
   user: AuthUser | null;
   token: string | null;
@@ -17,11 +31,11 @@ interface AuthStore {
 }
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
-  user: null,
+  user: parseStoredUser(),
   token: localStorage.getItem('token'),
 
   setUser: (user: AuthUser) => {
-    set({ user });
+    set({ user, token: user.token });
     localStorage.setItem('token', user.token);
     localStorage.setItem('user', JSON.stringify(user));
   },
@@ -38,8 +52,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   isAuthenticated: () => {
-    const { token } = get();
-    return !!token;
+    const { token, user } = get();
+    return !!token && !!user;
   },
 
   hasRole: (role: UserRole) => {

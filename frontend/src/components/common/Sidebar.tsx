@@ -40,10 +40,10 @@ export default function Sidebar() {
     const location = useLocation();
     const navigate = useNavigate();
     const { user } = useAuthStore();
-    const { data: pendingApprovals = [] } = usePendingApprovals();
+    const isDepartmentLeader = user?.role === "DEPARTMENT_LEADER";
+    const { data: pendingApprovals = [] } = usePendingApprovals(isDepartmentLeader);
 
     const isActive = (path: string) => location.pathname === path;
-    const isDepartmentLeader = user?.role === "DEPARTMENT_LEADER";
     const pendingCount = pendingApprovals.filter((a) => a.status === "PENDING").length;
 
     return (

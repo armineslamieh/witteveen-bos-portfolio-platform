@@ -12,11 +12,11 @@ import type {
 } from '../types/approval';
 
 /**
- * GET /api/approvals/pending
+ * GET /api/approvals/queue
  * Fetch all pending approval requests (for DEPARTMENT_LEADER)
  */
 export const getPendingApprovals = async (): Promise<ApprovalRequest[]> => {
-  const response = await client.get('/api/approvals/pending');
+  const response = await client.get('/api/approvals/queue');
   return response.data;
 };
 

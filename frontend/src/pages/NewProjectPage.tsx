@@ -1,5 +1,4 @@
-
-import {useEffect, useState} from "react";
+import { useState } from "react";
 import ProjectTypeCard from "../components/phase-1/ProjectTypeCard";
 import FormInput from "../components/common/FormInput.tsx";
 import FormSelect from "../components/common/FormSelect.tsx";
@@ -8,10 +7,18 @@ import FormTextarea from "../components/common/FormTextarea.tsx";
 import ComplexityRating from "../components/phase-1/ComplexityRating.tsx";
 import FormButtons from "../components/common/FormButtons"
 import Header from "../components/dashboard/Header.tsx";
+import { client as apiClient } from "../api/client";
+import { useClientOptions, useProjectLeaderOptions } from "../hooks/useLookups";
+
+const countryOptions = [
+    { label: "Netherlands", value: "Netherlands" },
+    { label: "Germany", value: "Germany" },
+    { label: "Belgium", value: "Belgium" },
+];
 
 function App() {
 
-    const [projectCode, setProjectCode] = useState("2354467")
+    const [projectCode] = useState("AUTO")
     const [projectType, setProjectType] = useState("non-complex")
     const [projectName, setProjectName] = useState("")
     const [projectShortName, setProjectShortName] = useState("")
@@ -21,50 +28,63 @@ function App() {
     const [complexityDescription, setComplexityDescription] = useState("")
     const [complexity, setComplexity] = useState("")
 
+    const {
+        data: internalContacts = [],
+        isLoading: isContactsLoading,
+        error: contactsError,
+    } = useProjectLeaderOptions()
 
-    useEffect(() => {
-        const fetchProjectCode = async () => {
-            try {
-                const res = await fetch("http://our-api/generate-code")
-                const data = await res.json()
-                setProjectCode(data.code)
-            } catch (err) {
-                console.log("error", err)
-            }
-        }
-        fetchProjectCode()
-    }, [])
+    const {
+        data: clients = [],
+        isLoading: isClientsLoading,
+        error: clientsError,
+    } = useClientOptions()
+
+    const internalContactOptions = internalContacts.map((contact) => ({
+        label: contact.name,
+        value: String(contact.id),
+    }))
+
+    const clientOptions = clients.map((client) => ({
+        label: client.name,
+        value: String(client.id),
+    }))
+
+    const complexityToEnum: Record<string, "LOW" | "MEDIUM" | "HIGH" | "VERY_HIGH"> = {
+        Low: "LOW",
+        Medium: "MEDIUM",
+        High: "HIGH",
+        "Very High": "VERY_HIGH",
+    }
 
     const handleSubmit = async () => {
+        if (!projectName || !country || !internalContact || !client) {
+            return
+        }
+
         const formData = {
-            code: projectCode ,
             name: projectName,
-            short_name: projectShortName,
+            shortName: projectShortName,
+            description: null,
+            clientId: Number(client),
+            leadUserId: Number(internalContact),
+            phase: "NEW_REQUEST",
+            isComplex: projectType === "complex",
             country,
-            lead_user_id: internalContact,
-            client_id: client,
-            project_type: projectType,
-            complexity_description: complexityDescription,
-            complexity_rate: complexity,
+            budget: null,
+            budgetSpent: null,
+            complexityRating: projectType === "complex" && complexity ? complexityToEnum[complexity] : null,
+            complexityDescription: projectType === "complex" ? complexityDescription : null,
+            memberIds: [],
         }
 
         try {
-            const res = await fetch("http://our-api", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
-            })
-
-            const data = await res.json()
+            const { data } = await apiClient.post("/api/projects", formData)
             console.log("success", data)
 
         } catch (err) {
             console.log("error", err)
         }
-
-        {/* now I put this outside the try catch block because
-         I want to reset the form, but after we have the api
-        working, we can put it inside the try catch block*/}
 
         setProjectName("")
         setProjectShortName("")
@@ -98,11 +118,7 @@ function App() {
                         value={country}
                         onChange={setCountry}
                         placeholder="Select country"
-                        options={[
-                            { label: "Netherlands", value: "NL" },
-                            { label: "Germany", value: "DE" },
-                            { label: "Belgium", value: "BE" },
-                        ]}
+                        options={countryOptions}
                         required
                     />
                     <FormSelect
@@ -110,27 +126,39 @@ function App() {
                         value={internalContact}
                         onChange={setInternalContact}
                         placeholder="Select Internal Contact"
-                        options={[
-                            { label: "Armin", value: "ar" },
-                            { label: "Armin 2", value: "ar2" },
-                            { label: "Armin 3", value: "ar3" },
-                        ]}
+                        options={internalContactOptions}
                         required
                     />
                 </div>
+
+                {internalContactOptions.length === 0 && (
+                    <p className="text-xs text-[#3B4A57]">
+                        {isContactsLoading
+                            ? "Loading internal contacts..."
+                            : contactsError
+                                ? "Could not load internal contacts from backend."
+                                : "No internal contacts available."}
+                    </p>
+                )}
 
                 <FormSelect
                     label="Client"
                     value={client}
                     onChange={setClient}
                     placeholder="Select Client"
-                    options={[
-                        { label: "Armin", value: "ar" },
-                        { label: "Armin 2", value: "ar2" },
-                        { label: "Armin 3", value: "ar3" },
-                    ]}
+                    options={clientOptions}
                     required
                 />
+
+                {clientOptions.length === 0 && (
+                    <p className="text-xs text-[#3B4A57]">
+                        {isClientsLoading
+                            ? "Loading clients..."
+                            : clientsError
+                                ? "Could not load clients from backend."
+                                : "No clients available."}
+                    </p>
+                )}
 
                 <ProjectTypeCard
                     selected={projectType}

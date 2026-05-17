@@ -13,14 +13,22 @@ import { useAuthStore } from "../store/authStore"
 const queryClient = new QueryClient()
 
 const ProtectedRoute = ({ children, requiredRole }: { children: React.ReactNode; requiredRole?: string }) => {
-    const { user } = useAuthStore()
+    const { isAuthenticated, user, logout } = useAuthStore()
+    const currentUser = user
 
-    if (!user) {
-        return <Navigate to="/login" />
+    if (!isAuthenticated()) {
+        if (currentUser) {
+            logout()
+        }
+        return <Navigate to="/login" replace />
     }
 
-    if (requiredRole && user.role !== requiredRole) {
-        return <Navigate to="/" />
+    if (!currentUser) {
+        return <Navigate to="/login" replace />
+    }
+
+    if (requiredRole && currentUser.role !== requiredRole) {
+        return <Navigate to="/" replace />
     }
 
     return <>{children}</>

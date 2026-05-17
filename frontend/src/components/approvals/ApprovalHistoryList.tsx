@@ -63,7 +63,7 @@ export const ApprovalHistoryList: React.FC<ApprovalHistoryListProps> = ({
                   {approval.projectName}
                 </p>
                 <p className="text-sm text-gray-600">
-                  {approval.fromPhase} → {approval.toPhase}
+                  {approval.fromPhase} to {approval.toPhase}
                 </p>
               </div>
             </div>

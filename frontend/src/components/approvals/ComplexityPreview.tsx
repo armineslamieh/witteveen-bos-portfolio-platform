@@ -24,11 +24,11 @@ export const ComplexityPreview: React.FC<ComplexityPreviewProps> = ({
               : 'bg-blue-100 text-blue-800'
           }`}
         >
-          {isComplex ? '🔶 COMPLEX' : '🔵 NON-COMPLEX'}
+          {isComplex ? 'Complex' : 'Non-complex'}
         </span>
       </div>
       <p className="text-xs text-gray-600 mt-2">
-        {riskCount} risk{riskCount !== 1 ? 's' : ''} → Complexity is auto-calculated
+        {riskCount} risk{riskCount !== 1 ? 's' : ''} - complexity is auto-calculated
       </p>
     </div>
   );

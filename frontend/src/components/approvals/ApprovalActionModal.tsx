@@ -97,7 +97,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
               {action === 'approve' ? 'Approve Transition' : 'Reject Transition'}
             </h2>
             <p className="text-sm text-gray-600 mt-1">
-              {approval.projectName} | {approval.fromPhase} → {approval.toPhase}
+              {approval.projectName} | {approval.fromPhase} to {approval.toPhase}
             </p>
           </div>
           <button
@@ -140,7 +140,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
             />
           </div>
 
-          {/* Initial risks form (only for NR→Proposal approve) */}
+          {/* Initial risks form (only for NR to Proposal approve) */}
           {isNewRequestToProposal && action === 'approve' && (
             <InitialRiskForm
               ref={riskFormRef}
@@ -177,7 +177,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
               disabled={isLoading || !isApproveCommentValid}
               className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium disabled:opacity-50 flex items-center gap-2"
             >
-              {isLoading ? '⏳' : '✓'} Confirm Approve
+              {isLoading ? 'Loading' : 'Confirm'} Approve
             </button>
           ) : (
             <button
@@ -185,7 +185,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
               disabled={isLoading || !isRejectCommentValid}
               className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50 flex items-center gap-2"
             >
-              {isLoading ? '⏳' : '✗'} Confirm Reject
+              {isLoading ? 'Loading' : 'Confirm'} Reject
             </button>
           )}
         </div>

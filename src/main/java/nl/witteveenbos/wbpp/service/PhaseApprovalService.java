@@ -199,7 +199,9 @@ public class PhaseApprovalService {
      * Get all PENDING approval requests across all projects.
      * Used by DEPARTMENT_LEADER to view their approval queue.
      */
+    @Transactional(readOnly = true)
     public List<ApprovalResponseDTO> getPendingRequests() {
+        System.out.println("TRACE approvals queue service invoked");
         return approvalRepository.findByStatus(ApprovalStatus.PENDING)
                 .stream()
                 .map(this::toDTO)
@@ -210,6 +212,7 @@ public class PhaseApprovalService {
      * Get full approval history for a project.
      * Ordered by request date descending (most recent first).
      */
+    @Transactional(readOnly = true)
     public List<ApprovalResponseDTO> getApprovalHistoryForProject(Long projectId) {
         return approvalRepository.findByProjectIdOrderByRequestedAtDesc(projectId)
                 .stream()

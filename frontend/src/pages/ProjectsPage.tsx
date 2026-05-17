@@ -6,15 +6,26 @@ import NewProjectButton from '../components/dashboard/NewProjectButton'
 import PhaseFilterTabs from '../components/dashboard/PhaseFilterTabs'
 import type { PhaseFilterValue, PhaseCounts } from '../components/dashboard/PhaseFilterTabs'
 import Header from '../components/dashboard/Header'
+import { useProjects } from '../hooks/useProjects'
 
-const dummyProjects = [
-    { code: 24817, title: 'A16 Highway Extension', phase: 'New', clientName: 'RWS', country: 'Netherlands', projectLead: 'W. van Dijk', complexity: 'Complex' },
-    { code: 24803, title: 'Rotterdam Harbour Expansion', phase: 'Execution', clientName: 'Port of Rotterdam', country: 'Netherlands', projectLead: 'M. de Vries', complexity: 'Complex' },
-    { code: 24791, title: 'Ghent Water Treatment Study', phase: 'Proposal', clientName: 'Stad Gent', country: 'Belgium', projectLead: 'A. Jansen', complexity: 'Non-complex' },
-    { code: 24788, title: 'A2 Bridge Renovation', phase: 'Execution', clientName: 'Rijkswaterstaat', country: 'Netherlands', projectLead: 'T. Hendriks', complexity: 'Complex' },
-    { code: 24764, title: 'Antwerp Flood Defence Masterplan', phase: 'New', clientName: 'Vlaamse Waterweg', country: 'Belgium', projectLead: 'L. Bakker', complexity: 'Complex' },
-    { code: 24752, title: 'Delft Campus Sustainability Audit', phase: 'Evaluation', clientName: 'TU Delft', country: 'Netherlands', projectLead: 'M. de Vries', complexity: 'Non-complex' },
-] as const
+type DashboardProject = {
+    id: number
+    code: string
+    title: string
+    phase: 'New' | 'Proposal' | 'Execution' | 'Evaluation'
+    clientName: string
+    country: string
+    projectLead: string
+    complexity: 'Complex' | 'Non-complex'
+}
+
+const phaseDisplayMap: Record<string, DashboardProject['phase'] | null> = {
+    NEW_REQUEST: 'New',
+    PROPOSAL: 'Proposal',
+    EXECUTION: 'Execution',
+    EVALUATION: 'Evaluation',
+    DONE: null,
+}
 
 export default function ProjectsPage() {
     const [selectedCountry, setSelectedCountry] = useState('All')
@@ -22,20 +33,43 @@ export default function ProjectsPage() {
     const [searchQuery, setSearchQuery] = useState('')
     const [selectedPhase, setSelectedPhase] = useState<PhaseFilterValue>('All Phases')
 
-    const countries = ['All', ...Array.from(new Set(dummyProjects.map((p) => p.country)))]
-    const complexities = ['All', ...Array.from(new Set(dummyProjects.map((p) => p.complexity)))]
+    const { data: projects = [], isLoading, error } = useProjects()
+
+    const dashboardProjects: DashboardProject[] = projects
+        .map((project) => {
+            const mappedPhase = phaseDisplayMap[project.phase]
+
+            if (!mappedPhase) {
+                return null
+            }
+
+            return {
+                id: project.id,
+                code: project.code,
+                title: project.name,
+                phase: mappedPhase,
+                clientName: project.client,
+                country: project.country,
+                projectLead: project.lead,
+                complexity: project.complexity ? 'Complex' : 'Non-complex',
+            }
+        })
+        .filter((project): project is DashboardProject => project !== null)
+
+    const countries = ['All', ...Array.from(new Set(dashboardProjects.map((p) => p.country)))]
+    const complexities = ['All', ...Array.from(new Set(dashboardProjects.map((p) => p.complexity)))]
 
     const q = searchQuery.trim().toLowerCase()
 
     const phaseCounts = {
-        'All Phases': dummyProjects.length,
-        'New': dummyProjects.filter(p => p.phase === 'New').length,
-        'Proposal': dummyProjects.filter(p => p.phase === 'Proposal').length,
-        'Execution': dummyProjects.filter(p => p.phase === 'Execution').length,
-        'Evaluation': dummyProjects.filter(p => p.phase === 'Evaluation').length,
+        'All Phases': dashboardProjects.length,
+        'New': dashboardProjects.filter(p => p.phase === 'New').length,
+        'Proposal': dashboardProjects.filter(p => p.phase === 'Proposal').length,
+        'Execution': dashboardProjects.filter(p => p.phase === 'Execution').length,
+        'Evaluation': dashboardProjects.filter(p => p.phase === 'Evaluation').length,
     } as PhaseCounts
 
-    const filteredProjects = dummyProjects.filter((project) => {
+    const filteredProjects = dashboardProjects.filter((project) => {
         const matchesCountry = selectedCountry === 'All' || project.country === selectedCountry
         const matchesComplexity = selectedComplexity === 'All' || project.complexity === selectedComplexity
         const matchesPhase = selectedPhase === 'All Phases' || project.phase === selectedPhase
@@ -83,16 +117,28 @@ export default function ProjectsPage() {
                     </div>
                 </div>
 
-                {filteredProjects.length === 0 ? (
+                {isLoading && (
+                    <div className="text-center text-gray-500 mt-20">
+                        <p className="text-lg">Loading projects...</p>
+                    </div>
+                )}
+
+                {error && (
+                    <div className="text-center text-red-600 mt-20">
+                        <p className="text-lg">Could not load projects from backend.</p>
+                    </div>
+                )}
+
+                {!isLoading && !error && filteredProjects.length === 0 ? (
                     <div className="text-center text-gray-500 mt-20">
                         <p className="text-lg">No projects match the selected filters.</p>
                     </div>
-                ) : (
+                ) : !isLoading && !error ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {filteredProjects.map((project) => {
                             const flagMap: Record<string, string> = {
-                                Netherlands: '🇳🇱',
-                                Belgium: '🇧🇪',
+                                Netherlands: 'NL',
+                                Belgium: 'BE',
                             }
                             return (
                                 <ComponentCard
@@ -105,11 +151,12 @@ export default function ProjectsPage() {
                                     countryFlag={flagMap[project.country] ?? ''}
                                     country={project.country}
                                     lead={project.projectLead}
+                                    projectId={String(project.id)}
                                 />
                             )
                         })}
                     </div>
-                )}
+                ) : null}
             </div>
         </div>
     )

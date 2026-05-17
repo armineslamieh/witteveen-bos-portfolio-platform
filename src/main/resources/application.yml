@@ -13,7 +13,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: validate        # Flyway owns the schema — never let JPA modify it
+      ddl-auto: validate        # Flyway owns the schema - never let JPA modify it
     open-in-view: false         # Prevent lazy-load issues in controllers
     properties:
       hibernate:
@@ -33,6 +33,7 @@ wbpp:
     expiry-hours: ${WBPP_JWT_EXPIRY_HOURS:8}
   cors:
     allowed-origins:
+      - http://localhost:3000    # Frontend host port
       - http://localhost:5173    # Vite dev server
       - http://localhost:4173    # Vite preview
 
@@ -43,7 +44,7 @@ logging:
     org.flywaydb: INFO
 
 ---
-# ── Production profile ──────────────────────────────────
+# Production profile
 spring:
   config:
     activate:

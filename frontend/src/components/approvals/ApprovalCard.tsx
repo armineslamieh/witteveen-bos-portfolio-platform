@@ -57,7 +57,7 @@ export const ApprovalCard: React.FC<ApprovalCardProps> = ({
         >
           {approval.fromPhase.replace('_', ' ')}
         </span>
-        <span className="text-gray-400">→</span>
+        <span className="text-gray-400">to</span>
         <span
           className={`px-3 py-1 rounded-full text-xs font-semibold ${getPhaseColor(
             approval.toPhase
@@ -84,13 +84,13 @@ export const ApprovalCard: React.FC<ApprovalCardProps> = ({
           onClick={onApprove}
           className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium text-sm transition-colors"
         >
-          ✓ Approve
+          Approve
         </button>
         <button
           onClick={onReject}
           className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium text-sm transition-colors"
         >
-          ✗ Reject
+          Reject
         </button>
       </div>
     </div>

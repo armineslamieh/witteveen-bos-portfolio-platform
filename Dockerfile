@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1.7
 # Multi-stage build with Maven
 FROM maven:3.9.5-eclipse-temurin-21 AS build
 
@@ -10,7 +11,7 @@ COPY pom.xml ./
 COPY src ./src
 
 # Build with Maven, skipping tests (tests run separately in CI/CD)
-RUN mvn -B -DskipTests clean package
+RUN --mount=type=cache,target=/root/.m2 mvn -B -DskipTests clean package
 
 # ============================================================
 # Runtime stage
@@ -22,12 +23,13 @@ WORKDIR /app
 # Copy built JAR from build stage
 COPY --from=build /app/target/*.jar app.jar
 
+# Install curl so healthchecks using curl succeed
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends curl \
+	&& rm -rf /var/lib/apt/lists/*
+
 # Expose port for Spring Boot application
 EXPOSE 8080
-
-# Health check to verify app is running
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD java -cp app.jar org.springframework.boot.loader.JarLauncher || exit 1
 
 # Run the application
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

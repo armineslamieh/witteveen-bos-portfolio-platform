@@ -1,6 +1,6 @@
 /**
  * InitialRiskForm Component
- * Form for adding initial risks during NEW_REQUEST→PROPOSAL approval
+ * Form for adding initial risks during NEW_REQUEST to PROPOSAL approval
  */
 
 import { useState, useImperativeHandle, forwardRef } from 'react';

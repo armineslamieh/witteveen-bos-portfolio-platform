@@ -4,18 +4,18 @@
 -- (one complex, one non-complex), tasks, logs, risks, lessons
 -- ============================================================
 
--- ── 1. Client ─────────────────────────────────────────────
+-- 1. Client
 INSERT INTO clients (name, email, phone) VALUES
     ('Rijkswaterstaat', 'contact@rijkswaterstaat.nl', '+31 70 000 0000');
 
--- ── 2. Users (one per role) ───────────────────────────────
+-- 2. Users (one per role)
 INSERT INTO users (username, full_name, email, password_hash, role) VALUES
     ('j.bakker',    'Jan Bakker',    'j.bakker@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'DIRECTOR'),
     ('s.visser',    'Sara Visser',   's.visser@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'PROJECT_LEADER'),
     ('m.hassan',    'Mohamed Hassan','m.hassan@wbpp.nl',    crypt('password123', gen_salt('bf', 12)), 'TEAM_MEMBER'),
     ('a.vermeulen', 'Annette Vermeulen', 'a.vermeulen@wbpp.nl', crypt('password123', gen_salt('bf', 12)), 'DEPARTMENT_LEADER');
 
--- ── 3. Projects ───────────────────────────────────────────
+-- 3. Projects
 
 -- Non-complex project (is_complex = false, no complexity fields needed)
 INSERT INTO projects (
@@ -58,7 +58,7 @@ INSERT INTO projects (
     4500000.00, 150000.00
 );
 
--- ── 4. Project Members ────────────────────────────────────
+-- 4. Project Members
 -- Both projects get all users as members
 INSERT INTO project_members (project_id, user_id, member_role)
 SELECT
@@ -73,7 +73,7 @@ FROM projects p
 CROSS JOIN users u
 ON CONFLICT DO NOTHING;
 
--- ── 5. Tasks ──────────────────────────────────────────────
+-- 5. Tasks
 INSERT INTO project_tasks (project_id, title, description, assignee_id, done) VALUES
     (
         (SELECT id FROM projects WHERE code = 10001),
@@ -104,7 +104,7 @@ INSERT INTO project_tasks (project_id, title, description, assignee_id, done) VA
         TRUE
     );
 
--- ── 6. Update Logs ────────────────────────────────────────
+-- 6. Update Logs
 INSERT INTO update_logs (project_id, author_id, content) VALUES
     (
         (SELECT id FROM projects WHERE code = 10001),
@@ -117,7 +117,7 @@ INSERT INTO update_logs (project_id, author_id, content) VALUES
         'Proposal phase started. EIA agency contacted.'
     );
 
--- ── 7. Risks ──────────────────────────────────────────────
+-- 7. Risks
 INSERT INTO project_risks (project_id, description, severity) VALUES
     (
         (SELECT id FROM projects WHERE code = 10001),
@@ -135,7 +135,7 @@ INSERT INTO project_risks (project_id, description, severity) VALUES
         'MEDIUM'
     );
 
--- ── 8. Lessons Learned ────────────────────────────────────
+-- 8. Lessons Learned
 INSERT INTO lessons (project_id, lesson_type, description) VALUES
     (
         (SELECT id FROM projects WHERE code = 10001),
@@ -148,8 +148,25 @@ INSERT INTO lessons (project_id, lesson_type, description) VALUES
         'Start permit applications earlier in next complex project.'
     );
 
--- ── 9. Closure Checklist (for the non-complex project) ────
+-- 9. Closure Checklist (for the non-complex project)
 INSERT INTO closure_checklist (project_id, item_key, checked) VALUES
     ((SELECT id FROM projects WHERE code = 10001), 'FINAL_REPORT',    TRUE),
     ((SELECT id FROM projects WHERE code = 10001), 'CLIENT_SIGNOFF',  FALSE),
     ((SELECT id FROM projects WHERE code = 10001), 'BUDGET_APPROVED', TRUE);
+
+-- 10. Pending Phase Approval
+INSERT INTO phase_approval_requests (
+    project_id,
+    from_phase,
+    to_phase,
+    requested_by,
+    status,
+    comment
+) VALUES (
+    (SELECT id FROM projects WHERE code = 10001),
+    'EXECUTION',
+    'EVALUATION',
+    (SELECT id FROM users WHERE username = 's.visser'),
+    'PENDING',
+    'Ready for department leader review.'
+);

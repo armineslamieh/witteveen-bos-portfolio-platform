@@ -69,6 +69,10 @@ public class ProjectService {
         return projectRepository.findAllProjects().stream().map(ProjectMapper::toDTO).toList();
     }
 
+    public ProjectResponseDTO getProjectById(Long id) {
+        return ProjectMapper.toDTO(findProjectById(id));
+    }
+
 
     public List<ProjectResponseDTO> getProjectByName(String name) {
         return projectRepository.findProjectByProjectName(name).stream().map(ProjectMapper::toDTO).toList();
@@ -86,13 +90,13 @@ public class ProjectService {
     }
 
     public void deleteProjectById(Long id) {
-        Project project = getProjectById(id);
+        Project project = findProjectById(id);
         projectRepository.delete(project);
     }
 
 
     public void removeUserFromProject(Long projectId, Long userId) {
-        Project project = getProjectById(projectId);
+        Project project = findProjectById(projectId);
         User user = findUserById(userId);
 
         if (project.getLead() != null && project.getLead().getId().equals(userId)) {
@@ -108,7 +112,7 @@ public class ProjectService {
 
 
     public void addTeamMember(Long projectId, Long userId) {
-        Project project = getProjectById(projectId);
+        Project project = findProjectById(projectId);
         User user = findUserById(userId);
 
         boolean alreadyMember = project.getMembers().stream()
@@ -124,7 +128,7 @@ public class ProjectService {
 
 
     public ProjectTaskResponseDTO addTaskToProject(ProjectTaskRequestDTO projectTaskRequestDTO) {
-        Project project = getProjectById(projectTaskRequestDTO.projectId());
+        Project project = findProjectById(projectTaskRequestDTO.projectId());
         User assignee = null;
         if (projectTaskRequestDTO.assigneeId() != null) {
             assignee = userRepository.findById(projectTaskRequestDTO.assigneeId()).orElseThrow(() -> new RuntimeException("User not found"));
@@ -146,7 +150,7 @@ public class ProjectService {
 
 
     public ProjectRiskResponseDTO addRiskToProject(ProjectRiskRequestDTO projectRiskRequestDTO) {
-        Project project = getProjectById(projectRiskRequestDTO.projectId());
+        Project project = findProjectById(projectRiskRequestDTO.projectId());
 
         ProjectRisk projectRisk = new ProjectRisk();
         projectRisk.setDescription(projectRiskRequestDTO.description());
@@ -168,7 +172,7 @@ public class ProjectService {
      * The actual phase advance happens when the DEPARTMENT_LEADER approves the request.
      */
     public Object advancePhaseOfProject(Long projectId, Long requestedByUserId) {
-        Project project = getProjectById(projectId);
+        Project project = findProjectById(projectId);
         Phase nextPhase = project.getPhase().next();
         
         // Request an approval; returns ApprovalResponseDTO
@@ -189,14 +193,14 @@ public class ProjectService {
 
 
     public ProjectResponseDTO updateBudgetOfProject(Long id, BigDecimal spent) {
-        Project project = getProjectById(id);
+        Project project = findProjectById(id);
         project.setBudget(spent);
         Project saved = projectRepository.save(project);
         return ProjectMapper.toDTO(saved);
     }
 
     public ProjectTaskResponseDTO toggleTask(Long projectId, Long taskId) {
-        Project project = getProjectById(projectId);
+        Project project = findProjectById(projectId);
         ProjectTask task = project.getTasks().stream().filter(t -> t.getId().equals(taskId)).findFirst().orElseThrow(() -> new RuntimeException("Task not found"));
         task.toggle();
 
@@ -208,7 +212,7 @@ public class ProjectService {
 
 
     public UpdateLogResponseDTO addLogToProject(UpdateLogRequestDTO updateLogRequestDTO) {
-        Project project = getProjectById(updateLogRequestDTO.projectId());
+        Project project = findProjectById(updateLogRequestDTO.projectId());
         User user = null;
         if (updateLogRequestDTO.authorId() != null) {
             user = findUserById(updateLogRequestDTO.authorId());
@@ -228,7 +232,7 @@ public class ProjectService {
 
 
     public ProjectResponseDTO checkItemOfProject(ClosureChecklistItemRequestDTO closureChecklistItemRequestDTO) {
-        Project project = getProjectById(closureChecklistItemRequestDTO.projectId());
+        Project project = findProjectById(closureChecklistItemRequestDTO.projectId());
 
         ClosureChecklistItem item = project.getClosureChecklist().stream().filter(i -> i.getItem().equals(closureChecklistItemRequestDTO.item())).findFirst().orElseThrow(() -> new RuntimeException("Checklist item not found "));
         item.check();
@@ -250,7 +254,7 @@ public class ProjectService {
 
     }
 
-    private Project getProjectById(Long id) {
+    private Project findProjectById(Long id) {
         return projectRepository.findProjectById(id).orElseThrow(() -> new RuntimeException("Project not found"));
     }
 

@@ -103,7 +103,7 @@ export default function ComponentCard({
 
             {hasPendingApproval && (
                 <div className="mt-3 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800 font-medium flex items-center gap-2">
-                    <span>⏳</span>
+                    <span>Pending</span>
                     <span>Pending Approval</span>
                 </div>
             )}
