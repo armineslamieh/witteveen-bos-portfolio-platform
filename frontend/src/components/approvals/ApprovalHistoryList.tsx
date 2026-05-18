@@ -48,21 +48,21 @@ export const ApprovalHistoryList: React.FC<ApprovalHistoryListProps> = ({
       {approvals.map((approval) => (
         <div
           key={approval.id}
-          className="border border-gray-200 rounded-lg overflow-hidden"
+          className="overflow-hidden rounded-2xl border border-[#e5e4e7] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)]"
         >
           {/* Header */}
           <button
             onClick={() =>
               setExpandedId(expandedId === approval.id ? null : approval.id)
             }
-            className="w-full p-4 bg-gray-50 hover:bg-gray-100 flex items-center justify-between transition-colors"
+            className="flex w-full items-center justify-between bg-[#f4f3ec] px-5 py-4 transition-colors hover:bg-[#ece8dc]"
           >
             <div className="flex items-center gap-3 flex-1 text-left">
               <div>
-                <p className="font-semibold text-gray-800">
+                <p className="text-lg font-bold leading-tight text-[#08060d]">
                   {approval.projectName}
                 </p>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm font-medium text-[#3B4A57]">
                   {approval.fromPhase} to {approval.toPhase}
                 </p>
               </div>
@@ -70,46 +70,42 @@ export const ApprovalHistoryList: React.FC<ApprovalHistoryListProps> = ({
 
             <div className="flex items-center gap-2">
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(
+                className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusColor(
                   approval.status
                 )}`}
               >
                 {approval.status}
               </span>
-              {expandedId === approval.id ? (
-                <ChevronUp size={20} className="text-gray-600" />
-              ) : (
-                <ChevronDown size={20} className="text-gray-600" />
-              )}
+              {expandedId === approval.id ? <ChevronUp size={20} className="text-[#3B4A57]" /> : <ChevronDown size={20} className="text-[#3B4A57]" />}
             </div>
           </button>
 
           {/* Expanded details */}
           {expandedId === approval.id && (
-            <div className="p-4 bg-white border-t border-gray-200 space-y-2 text-sm">
+            <div className="space-y-3 border-t border-[#e5e4e7] bg-white p-5 text-sm text-[#3B4A57]">
               <div>
-                <strong className="text-gray-700">Requested by:</strong>
-                <p className="text-gray-600">{approval.requestedByName}</p>
+                <strong className="text-[#334155]">Requested by:</strong>
+                <p className="text-[#3B4A57]">{approval.requestedByName}</p>
               </div>
 
               {approval.reviewedByName && (
                 <div>
-                  <strong className="text-gray-700">Reviewed by:</strong>
-                  <p className="text-gray-600">{approval.reviewedByName}</p>
+                  <strong className="text-[#334155]">Reviewed by:</strong>
+                  <p className="text-[#3B4A57]">{approval.reviewedByName}</p>
                 </div>
               )}
 
               <div>
-                <strong className="text-gray-700">Requested at:</strong>
-                <p className="text-gray-600">
+                <strong className="text-[#334155]">Requested at:</strong>
+                <p className="text-[#3B4A57]">
                   {new Date(approval.requestedAt).toLocaleString()}
                 </p>
               </div>
 
               {approval.reviewedAt && (
                 <div>
-                  <strong className="text-gray-700">Reviewed at:</strong>
-                  <p className="text-gray-600">
+                  <strong className="text-[#334155]">Reviewed at:</strong>
+                  <p className="text-[#3B4A57]">
                     {new Date(approval.reviewedAt).toLocaleString()}
                   </p>
                 </div>
@@ -117,11 +113,11 @@ export const ApprovalHistoryList: React.FC<ApprovalHistoryListProps> = ({
 
               {approval.comment && (
                 <div>
-                  <strong className="text-gray-700">
+                  <strong className="text-[#334155]">
                     {approval.status === 'REJECTED' ? 'Rejection' : 'Approval'}{' '}
                     Comment:
                   </strong>
-                  <p className="text-gray-600 mt-1 p-2 bg-gray-50 rounded">
+                  <p className="mt-2 rounded-xl bg-[#f4f3ec] p-3 text-[#3B4A57]">
                     {approval.comment}
                   </p>
                 </div>

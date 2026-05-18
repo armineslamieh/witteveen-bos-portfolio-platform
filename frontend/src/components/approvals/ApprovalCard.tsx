@@ -8,14 +8,12 @@ import type { ApprovalRequest } from '../../types/approval';
 
 interface ApprovalCardProps {
   approval: ApprovalRequest;
-  onApprove: () => void;
-  onReject: () => void;
+  onClick: () => void;
 }
 
 export const ApprovalCard: React.FC<ApprovalCardProps> = ({
   approval,
-  onApprove,
-  onReject,
+  onClick,
 }) => {
   const getPhaseColor = (phase: string) => {
     switch (phase) {
@@ -35,31 +33,38 @@ export const ApprovalCard: React.FC<ApprovalCardProps> = ({
   };
 
   return (
-    <div className="border border-gray-200 rounded-lg p-4 bg-white hover:shadow-md transition-shadow">
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full text-left rounded-2xl border border-[#e5e4e7] bg-white p-5 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)] transition-all hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+    >
       {/* Header */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1">
-          <h3 className="font-semibold text-gray-800 text-lg">
+          <p className="text-xs font-bold tracking-[0.3em] text-[#8390a3] uppercase">
+            Approval Request
+          </p>
+          <h3 className="mt-1 text-lg font-bold leading-tight text-[#08060d]">
             {approval.projectName}
           </h3>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-sm text-[#3B4A57] mt-1 font-medium">
             Project Code: {approval.projectId}
           </p>
         </div>
       </div>
 
       {/* Phase transition */}
-      <div className="flex items-center gap-3 mb-4">
+      <div className="flex items-center gap-3 mb-4 flex-wrap">
         <span
-          className={`px-3 py-1 rounded-full text-xs font-semibold ${getPhaseColor(
+          className={`rounded-full px-3 py-1 text-xs font-bold ${getPhaseColor(
             approval.fromPhase
           )}`}
         >
           {approval.fromPhase.replace('_', ' ')}
         </span>
-        <span className="text-gray-400">to</span>
+        <span className="text-[#8390a3] text-sm font-semibold">to</span>
         <span
-          className={`px-3 py-1 rounded-full text-xs font-semibold ${getPhaseColor(
+          className={`rounded-full px-3 py-1 text-xs font-bold ${getPhaseColor(
             approval.toPhase
           )}`}
         >
@@ -68,31 +73,21 @@ export const ApprovalCard: React.FC<ApprovalCardProps> = ({
       </div>
 
       {/* Request info */}
-      <div className="space-y-1 text-sm text-gray-600 mb-4">
+      <div className="space-y-2 text-sm text-[#3B4A57] mb-4">
         <p>
-          <strong>Requested by:</strong> {approval.requestedByName}
+          <span className="font-bold text-[#334155]">Requested by:</span>{' '}
+          {approval.requestedByName}
         </p>
         <p>
-          <strong>Requested at:</strong>{' '}
+          <span className="font-bold text-[#334155]">Requested at:</span>{' '}
           {new Date(approval.requestedAt).toLocaleString()}
         </p>
       </div>
 
-      {/* Action buttons */}
-      <div className="flex gap-3">
-        <button
-          onClick={onApprove}
-          className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium text-sm transition-colors"
-        >
-          Approve
-        </button>
-        <button
-          onClick={onReject}
-          className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium text-sm transition-colors"
-        >
-          Reject
-        </button>
-      </div>
-    </div>
+      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#8390a3]">
+        Click to review and act
+      </p>
+
+    </button>
   );
 };

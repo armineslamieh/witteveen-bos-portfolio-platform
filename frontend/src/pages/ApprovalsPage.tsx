@@ -15,7 +15,6 @@ const ApprovalsPage: React.FC = () => {
   const [selectedApproval, setSelectedApproval] = useState<ApprovalRequest | null>(
     null
   );
-  const [modalAction, setModalAction] = useState<'approve' | 'reject' | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const {
@@ -30,53 +29,50 @@ const ApprovalsPage: React.FC = () => {
     (a) => a.status === 'APPROVED' || a.status === 'REJECTED'
   );
 
-  const handleApproveClick = (approval: ApprovalRequest) => {
+  const handleCardClick = (approval: ApprovalRequest) => {
     setSelectedApproval(approval);
-    setModalAction('approve');
-    setIsModalOpen(true);
-  };
-
-  const handleRejectClick = (approval: ApprovalRequest) => {
-    setSelectedApproval(approval);
-    setModalAction('reject');
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedApproval(null);
-    setModalAction(null);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-[#f4f3ec] p-8">
+      <div className="mx-auto max-w-5xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">Approvals</h1>
-          <p className="text-gray-600 mt-2">
+          <p className="text-[11px] font-bold uppercase tracking-[1.54px] text-[#3B4A57]">
+            Approvals
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold text-[#1f2933]">
             Review and manage phase transition requests
+          </h1>
+          <p className="mt-2 text-[#3B4A57]">
+            Click a card to open the review panel, then approve or reject from inside the modal.
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-4 mb-8 border-b border-gray-200">
+        <div className="mb-8 flex gap-4 border-b border-[#d7d7d7]">
           <button
             onClick={() => setActiveTab('pending')}
-            className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+            className={`px-4 py-3 font-semibold border-b-2 transition-colors ${
               activeTab === 'pending'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-600 hover:text-gray-800'
+                ? 'border-[#1D6A8B] text-[#1D6A8B]'
+                : 'border-transparent text-[#3B4A57] hover:text-[#1f2933]'
             }`}
           >
             Pending ({pendingApprovals.length})
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+            className={`px-4 py-3 font-semibold border-b-2 transition-colors ${
               activeTab === 'history'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-600 hover:text-gray-800'
+                ? 'border-[#1D6A8B] text-[#1D6A8B]'
+                : 'border-transparent text-[#3B4A57] hover:text-[#1f2933]'
             }`}
           >
             History
@@ -85,7 +81,7 @@ const ApprovalsPage: React.FC = () => {
 
         {/* Error state */}
         {pendingError && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 mb-6">
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
             Failed to load approvals. Please try again.
           </div>
         )}
@@ -98,17 +94,17 @@ const ApprovalsPage: React.FC = () => {
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="bg-gray-200 h-40 rounded-lg animate-pulse"
+                    className="h-40 animate-pulse rounded-2xl bg-gray-200"
                   />
                 ))}
               </div>
             ) : pendingApprovals.filter((a) => a.status === 'PENDING').length ===
               0 ? (
-              <div className="text-center py-12">
-                <p className="text-gray-500 text-lg">
+              <div className="py-12 text-center">
+                <p className="text-lg text-[#3B4A57]">
                   No pending approvals
                 </p>
-                <p className="text-gray-400 text-sm mt-2">
+                <p className="mt-2 text-sm text-[#8390a3]">
                   All phase transition requests have been reviewed.
                 </p>
               </div>
@@ -120,8 +116,7 @@ const ApprovalsPage: React.FC = () => {
                     <ApprovalCard
                       key={approval.id}
                       approval={approval}
-                      onApprove={() => handleApproveClick(approval)}
-                      onReject={() => handleRejectClick(approval)}
+                      onClick={() => handleCardClick(approval)}
                     />
                   ))}
               </div>
@@ -137,7 +132,7 @@ const ApprovalsPage: React.FC = () => {
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="bg-gray-200 h-16 rounded-lg animate-pulse"
+                    className="h-16 animate-pulse rounded-2xl bg-gray-200"
                   />
                 ))}
               </div>
@@ -153,7 +148,6 @@ const ApprovalsPage: React.FC = () => {
         approval={selectedApproval}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        action={modalAction}
       />
     </div>
   );

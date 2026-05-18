@@ -69,18 +69,20 @@ export const InitialRiskForm = forwardRef<InitialRiskFormHandle, InitialRiskForm
   return (
     <div className="mt-4 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-gray-800">Initial Risks</h3>
+        <h3 className="text-[11px] font-bold uppercase tracking-[1.54px] text-[#3B4A57]">
+          Initial Risks
+        </h3>
         <button
           type="button"
           onClick={addRisk}
-          className="flex items-center gap-1 px-3 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded"
+          className="flex items-center gap-1 rounded-lg px-3 py-1 text-sm font-semibold text-[#1D6A8B] hover:bg-[#e8eef5]"
         >
           <Plus size={16} /> Add Risk
         </button>
       </div>
 
       {risks.length === 0 ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-[#8390a3]">
           No risks added. Click "Add Risk" to begin.
         </p>
       ) : (
@@ -88,7 +90,7 @@ export const InitialRiskForm = forwardRef<InitialRiskFormHandle, InitialRiskForm
           {risks.map((risk, index) => (
             <div
               key={index}
-              className="p-3 border border-gray-200 rounded-lg bg-white space-y-2"
+              className="space-y-2 rounded-xl border-2 border-[#e5e4e7] bg-white p-4"
             >
               <div className="flex gap-2 items-start">
                 <div className="flex-1">
@@ -99,11 +101,11 @@ export const InitialRiskForm = forwardRef<InitialRiskFormHandle, InitialRiskForm
                     onChange={(e) =>
                       updateRisk(index, 'description', e.target.value)
                     }
-                    className={`w-full px-3 py-2 border rounded text-sm ${
+                    className={`w-full rounded-xl border-2 px-3 py-2 text-sm ${
                       errors[index]
                         ? 'border-red-500'
-                        : 'border-gray-300'
-                    } focus:outline-none focus:ring-2 focus:ring-blue-400`}
+                        : 'border-[#e5e4e7]'
+                    } focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]`}
                   />
                   {errors[index] && (
                     <p className="text-xs text-red-600 mt-1">{errors[index]}</p>
@@ -115,7 +117,7 @@ export const InitialRiskForm = forwardRef<InitialRiskFormHandle, InitialRiskForm
                   onChange={(e) =>
                     updateRisk(index, 'severity', e.target.value as Severity)
                   }
-                  className="px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  className="rounded-xl border-2 border-[#e5e4e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
                 >
                   <option value="LOW">Low</option>
                   <option value="MEDIUM">Medium</option>
@@ -125,7 +127,7 @@ export const InitialRiskForm = forwardRef<InitialRiskFormHandle, InitialRiskForm
                 <button
                   type="button"
                   onClick={() => removeRisk(index)}
-                  className="text-red-500 hover:bg-red-50 p-2 rounded"
+                  className="rounded-lg p-2 text-red-500 hover:bg-red-50"
                 >
                   <Trash2 size={16} />
                 </button>

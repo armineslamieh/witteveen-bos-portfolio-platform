@@ -3,7 +3,7 @@
  * Modal for approving or rejecting a phase transition
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { ApprovalRequest, RiskInput } from '../../types/approval';
 import { InitialRiskForm } from './InitialRiskForm';
@@ -13,17 +13,16 @@ interface ApprovalActionModalProps {
   approval: ApprovalRequest | null;
   isOpen: boolean;
   onClose: () => void;
-  action: 'approve' | 'reject' | null;
 }
 
 export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
   approval,
   isOpen,
   onClose,
-  action,
 }) => {
   const [comment, setComment] = useState('');
   const [risks, setRisks] = useState<RiskInput[]>([]);
+  const [action, setAction] = useState<'approve' | 'reject' | null>(null);
   const riskFormRef = useRef<{ validate: () => boolean } | null>(null);
 
   const approveMutation = useApproveRequest();
@@ -35,6 +34,29 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
 
   const isApproveCommentValid = comment.trim().length > 0 || !comment;
   const isRejectCommentValid = comment.trim().length > 0;
+
+  const resetForm = () => {
+    setComment('');
+    setRisks([]);
+    setAction(null);
+  };
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
+
+  const handleSelectAction = (nextAction: 'approve' | 'reject') => {
+    setComment('');
+    setRisks([]);
+    setAction(nextAction);
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      resetForm();
+    }
+  }, [approval, isOpen]);
 
   const handleApprove = async () => {
     if (isNewRequestToProposal && riskFormRef.current) {
@@ -56,8 +78,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
       },
       {
         onSuccess: () => {
-          resetForm();
-          onClose();
+          handleClose();
         },
       }
     );
@@ -73,122 +94,164 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
       },
       {
         onSuccess: () => {
-          resetForm();
-          onClose();
+          handleClose();
         },
       }
     );
   };
 
-  const resetForm = () => {
-    setComment('');
-    setRisks([]);
-  };
+  if (!isOpen || !approval) return null;
 
-  if (!isOpen || !approval || !action) return null;
+  const showActionDetails = action !== null;
+  const actionLabel = action === 'approve' ? 'Approve Transition' : 'Reject Transition';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/10 backdrop-blur-sm">
+      <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#e5e4e7] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)]">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+        <div className="flex items-center justify-between border-b border-[#e5e4e7] px-6 py-5">
           <div>
-            <h2 className="text-xl font-bold text-gray-800">
-              {action === 'approve' ? 'Approve Transition' : 'Reject Transition'}
+            <p className="text-[11px] font-bold uppercase tracking-[1.54px] text-[#3B4A57]">
+              Approval Review
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold text-[#1f2933]">
+              {showActionDetails ? actionLabel : 'Review Transition'}
             </h2>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="mt-1 text-sm text-[#3B4A57]">
               {approval.projectName} | {approval.fromPhase} to {approval.toPhase}
             </p>
           </div>
           <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            onClick={handleClose}
+            className="text-[#8390a3] hover:text-[#1f2933]"
           >
             <X size={24} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-4">
+        <div className="space-y-4 p-6">
           {/* Project info */}
-          <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <p className="text-sm text-gray-600">
-              <strong>Requested by:</strong> {approval.requestedByName}
+          <div className="rounded-xl border-2 border-[#e5e4e7] bg-[#f4f3ec] p-4">
+            <p className="text-sm text-[#3B4A57]">
+              <strong className="text-[#334155]">Requested by:</strong> {approval.requestedByName}
             </p>
-            <p className="text-sm text-gray-600 mt-1">
-              <strong>Requested at:</strong>{' '}
+            <p className="mt-1 text-sm text-[#3B4A57]">
+              <strong className="text-[#334155]">Requested at:</strong>{' '}
               {new Date(approval.requestedAt).toLocaleString()}
             </p>
           </div>
 
-          {/* Comment textarea */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {action === 'reject' ? 'Rejection Comment' : 'Comment'}{' '}
-              {action === 'reject' && <span className="text-red-500">*</span>}
-            </label>
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder={
-                action === 'reject'
-                  ? 'Explain why you are rejecting this request...'
-                  : 'Optional comment...'
-              }
-              rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-          </div>
-
-          {/* Initial risks form (only for NR to Proposal approve) */}
-          {isNewRequestToProposal && action === 'approve' && (
-            <InitialRiskForm
-              ref={riskFormRef}
-              risks={risks}
-              onChange={setRisks}
-            />
-          )}
-
-          {/* Error message */}
-          {approveMutation.isError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">
-              {approveMutation.error?.message || 'An error occurred'}
+          {!showActionDetails && (
+            <div className="rounded-xl border-2 border-[#d7e3ec] bg-[#eef4f8] p-4 text-sm text-[#1D6A8B]">
+              Choose an action below. Approve and reject controls live inside this modal.
             </div>
           )}
-          {rejectMutation.isError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">
-              {rejectMutation.error?.message || 'An error occurred'}
-            </div>
+
+          {showActionDetails && (
+            <>
+              {/* Comment textarea */}
+              <div>
+                <label className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#3B4A57]">
+                  {action === 'reject' ? 'Rejection Comment' : 'Comment'}{' '}
+                  {action === 'reject' && <span className="text-red-500">*</span>}
+                </label>
+                <textarea
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder={
+                    action === 'reject'
+                      ? 'Explain why you are rejecting this request...'
+                      : 'Optional comment...'
+                  }
+                  rows={4}
+                  className="w-full rounded-xl border-2 border-[#e5e4e7] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+                />
+              </div>
+
+              {/* Initial risks form (only for NR to Proposal approve) */}
+              {isNewRequestToProposal && action === 'approve' && (
+                <InitialRiskForm
+                  ref={riskFormRef}
+                  risks={risks}
+                  onChange={setRisks}
+                />
+              )}
+
+              {/* Error message */}
+              {approveMutation.isError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {approveMutation.error?.message || 'An error occurred'}
+                </div>
+              )}
+              {rejectMutation.isError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  {rejectMutation.error?.message || 'An error occurred'}
+                </div>
+              )}
+            </>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
-          <button
-            onClick={onClose}
-            disabled={isLoading}
-            className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          {action === 'approve' ? (
+        {!showActionDetails ? (
+          <div className="flex items-center justify-end gap-3 border-t border-[#e5e4e7] p-6">
             <button
-              onClick={handleApprove}
-              disabled={isLoading || !isApproveCommentValid}
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium disabled:opacity-50 flex items-center gap-2"
+              onClick={handleClose}
+              className="rounded-xl bg-[#e8eef5] px-4 py-2 font-semibold text-[#334155] hover:bg-[#dde6ef]"
             >
-              {isLoading ? 'Loading' : 'Confirm'} Approve
+              Cancel
             </button>
-          ) : (
             <button
-              onClick={handleReject}
-              disabled={isLoading || !isRejectCommentValid}
-              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium disabled:opacity-50 flex items-center gap-2"
+              onClick={() => handleSelectAction('approve')}
+              className="rounded-xl bg-[#1D6A8B] px-4 py-2 font-semibold text-white hover:opacity-95"
             >
-              {isLoading ? 'Loading' : 'Confirm'} Reject
+              Approve
             </button>
-          )}
-        </div>
+            <button
+              onClick={() => handleSelectAction('reject')}
+              className="rounded-xl bg-[#c62828] px-4 py-2 font-semibold text-white hover:opacity-95"
+            >
+              Reject
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-3 border-t border-[#e5e4e7] p-6">
+            <button
+              onClick={() => setAction(null)}
+              disabled={isLoading}
+              className="rounded-xl bg-[#e8eef5] px-4 py-2 font-semibold text-[#334155] hover:bg-[#dde6ef] disabled:opacity-50"
+            >
+              Back
+            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleClose}
+                disabled={isLoading}
+                className="rounded-xl bg-[#e8eef5] px-4 py-2 font-semibold text-[#334155] hover:bg-[#dde6ef] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              {action === 'approve' ? (
+                <button
+                  onClick={handleApprove}
+                  disabled={isLoading || !isApproveCommentValid}
+                  className="flex items-center gap-2 rounded-xl bg-[#1D6A8B] px-4 py-2 font-semibold text-white hover:opacity-95 disabled:opacity-50"
+                >
+                  {isLoading ? 'Loading' : 'Confirm Approve'}
+                </button>
+              ) : (
+                <button
+                  onClick={handleReject}
+                  disabled={isLoading || !isRejectCommentValid}
+                  className="flex items-center gap-2 rounded-xl bg-[#c62828] px-4 py-2 font-semibold text-white hover:opacity-95 disabled:opacity-50"
+                >
+                  {isLoading ? 'Loading' : 'Confirm Reject'}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
