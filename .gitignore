@@ -29,6 +29,9 @@ dist/
 build/
 coverage/
 .nyc_output/
+*.jar
+*.war
+target/
 
 # TypeScript
 *.tsbuildinfo
@@ -56,6 +59,10 @@ temp/
 *.bak
 *.swp
 
+# Database
+*.db
+*.sqlite
+
 # Backup files
 *.bak
 *.backup
@@ -63,7 +70,8 @@ temp/
 # Environment variables
 .env
 .env.*
-!.env.example  # Keep a safe example file
+*.properties.local
+application-local.yml
 
 # Configs containing secrets
 *.key
@@ -75,3 +83,15 @@ temp/
 *.iml
 out/
 **/logs/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+*.sublime-*
+
+# Maven
+.m2/
+*.class
+*.classpath
