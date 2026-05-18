@@ -1,5 +1,18 @@
+import Select from 'react-select'
+import { ChevronDown } from 'lucide-react'
+import { getFlagSrc } from '../../constants/flags'
+
+// Combobox was removed — using react-select for rich options
+
+interface CountryOption {
+    label: string
+    value: string
+    iso?: string
+    emoji?: string
+}
+
 interface FilterButtonProps {
-    countries: string[]
+    countries: CountryOption[]
     complexities: string[]
     selectedCountry: string
     selectedComplexity: string
@@ -40,13 +53,51 @@ export default function FilterButton({
                     <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-400">
                         Country
                     </label>
-                    <select
-                        value={selectedCountry}
-                        onChange={(e) => onCountryChange(e.target.value)}
-                        className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium outline-none focus:border-[#284f7c]"
-                    >
-                        {countries.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    <Select
+                        options={countries}
+                        getOptionValue={(o: CountryOption) => o.value}
+                        formatOptionLabel={(option: CountryOption, { context }: any) => {
+                            const isSingle = context === 'value'
+                            return (
+                                <div className={`flex items-center gap-2 ${isSingle ? 'text-sm' : ''}`}>
+                                    {option.iso && getFlagSrc(option.iso) ? (
+                                        <img src={getFlagSrc(option.iso)} alt={option.label} className="h-4 w-6 object-cover" />
+                                    ) : null}
+                                    {option.emoji ? <span>{option.emoji}</span> : null}
+                                    <span>{option.label}</span>
+                                </div>
+                            )
+                        }}
+                        value={countries.find((c) => c.value === selectedCountry) ?? null}
+                        onChange={(opt: any) => onCountryChange(opt ? opt.value : 'All')}
+                        classNamePrefix="react-select"
+                        isSearchable={false}
+                        styles={{
+                            control: (provided) => ({
+                                ...provided,
+                                minHeight: 'auto',
+                                borderRadius: 8,
+                                borderColor: 'transparent',
+                                backgroundColor: '#e8e2da',
+                                padding: '6px 10px',
+                                boxShadow: 'none',
+                            }),
+                            valueContainer: (provided) => ({ ...provided, padding: 0 }),
+                            indicatorsContainer: (provided) => ({ ...provided, padding: 0, marginRight: 6 }),
+                            singleValue: (provided) => ({ ...provided, color: '#1d3c4b' }),
+                            placeholder: (provided) => ({ ...provided, color: '#b0a89f' }),
+                            menu: (provided) => ({ ...provided, borderRadius: 8, overflow: 'hidden' }),
+                            option: (provided, state) => ({
+                                ...provided,
+                                backgroundColor: state.isSelected ? '#f4f3ec' : provided.backgroundColor,
+                                color: '#1f2933',
+                                padding: '8px 12px',
+                            }),
+                        }}
+                        components={{ DropdownIndicator: () => (
+                            <div className="pr-2"><ChevronDown size={16} color="#3B4A57" /></div>
+                        ) }}
+                    />
                 </div>
 
                 <div>

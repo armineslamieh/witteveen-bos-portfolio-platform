@@ -6,6 +6,8 @@ import NewProjectButton from '../components/dashboard/NewProjectButton'
 import PhaseFilterTabs from '../components/dashboard/PhaseFilterTabs'
 import type { PhaseFilterValue, PhaseCounts } from '../components/dashboard/PhaseFilterTabs'
 import Header from '../components/dashboard/Header'
+import { COUNTRY_OPTIONS } from '../constants/countries'
+import { getFlagSrc } from '../constants/flags'
 import { useProjects } from '../hooks/useProjects'
 
 type DashboardProject = {
@@ -56,8 +58,8 @@ export default function ProjectsPage() {
         })
         .filter((project): project is DashboardProject => project !== null)
 
-    const countries = ['All', ...Array.from(new Set(dashboardProjects.map((p) => p.country)))]
     const complexities = ['All', ...Array.from(new Set(dashboardProjects.map((p) => p.complexity)))]
+    const countries = [{ label: 'All', value: 'All' }, ...COUNTRY_OPTIONS]
 
     const q = searchQuery.trim().toLowerCase()
 
@@ -104,7 +106,7 @@ export default function ProjectsPage() {
                     <div className="flex items-center gap-2">
                         <SearchBar value={searchQuery} onChange={setSearchQuery} />
                         <DropdownFilter
-                            countries={countries}
+                            countries={countries as any}
                             complexities={complexities}
                             selectedCountry={selectedCountry}
                             selectedComplexity={selectedComplexity}
@@ -136,10 +138,8 @@ export default function ProjectsPage() {
                 ) : !isLoading && !error ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {filteredProjects.map((project) => {
-                            const flagMap: Record<string, string> = {
-                                Netherlands: 'NL',
-                                Belgium: 'BE',
-                            }
+                            const countryMeta = COUNTRY_OPTIONS.find(c => c.value === project.country)
+                            const isoCode = countryMeta?.iso || ''
                             return (
                                 <ComponentCard
                                     key={project.code}
@@ -148,7 +148,8 @@ export default function ProjectsPage() {
                                     phase={project.phase}
                                     complexity={project.complexity}
                                     client={project.clientName}
-                                    countryFlag={flagMap[project.country] ?? ''}
+                                    countryFlag={getFlagSrc(project.country)}
+                                    countryEmoji={isoCode}
                                     country={project.country}
                                     lead={project.projectLead}
                                     projectId={String(project.id)}

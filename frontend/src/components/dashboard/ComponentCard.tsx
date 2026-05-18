@@ -11,6 +11,7 @@ export type ProjectCardProps = {
     complexity: ProjectComplexity;
     client: string;
     countryFlag: string;
+    countryEmoji?: string;
     country: string;
     lead: string;
     projectId?: string;
@@ -31,6 +32,7 @@ export default function ComponentCard({
                                           complexity,
                                           client,
                                           countryFlag,
+                                          countryEmoji,
                                           country,
                                           lead,
                                           projectId,
@@ -87,8 +89,14 @@ export default function ComponentCard({
                         Country:
                     </span>
 
-                    <span className="font-medium text-[#08060d]">
-                        {countryFlag} {country}
+                    <span className="font-medium text-[#08060d] flex items-center gap-2">
+                        {countryFlag ? (
+                            <img src={countryFlag} alt={country} className="h-4 w-6 object-cover" />
+                        ) : null}
+                        {countryEmoji ? (
+                            <span className="text-sm">{countryEmoji}</span>
+                        ) : null}
+                        <span>{country}</span>
                     </span>
                 </div>
 
