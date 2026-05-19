@@ -41,6 +41,7 @@ export interface Project {
   client: string;
   country: string;
   lead: string;
+  leadUserId: number;
   phase: 'NEW_REQUEST' | 'PROPOSAL' | 'EXECUTION' | 'EVALUATION' | 'DONE';
   status: 'ON_TRACK' | 'MONITOR' | 'AT_RISK' | 'DELAYED';
   complexity: boolean;
@@ -57,6 +58,7 @@ const mapProject = (project: ProjectApiResponse): Project => {
     client: project.clientName,
     country: project.country,
     lead: project.leadName,
+    leadUserId: project.leadUserId,
     phase: project.phase,
     status: project.status,
     complexity: project.isComplex,
