@@ -66,13 +66,7 @@ function App() {
             clientId: Number(client),
             leadUserId: Number(internalContact),
             phase: "NEW_REQUEST",
-            isComplex: projectType === "complex",
             country,
-            budget: null,
-            budgetSpent: null,
-            complexityRating: projectType === "complex" && complexity ? complexityToEnum[complexity] : null,
-            complexityDescription: projectType === "complex" ? complexityDescription : null,
-            memberIds: [],
         }
 
         try {

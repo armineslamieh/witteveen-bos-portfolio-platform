@@ -14,15 +14,7 @@ public record ProjectRequestDTO(
         String description,
         Long clientId,
         Long leadUserId,
-        Phase phase,
-        boolean isComplex,
         String country,
-        BigDecimal budget,
-        BigDecimal budgetSpent,
-        ComplexityRating complexityRating,
-        String complexityDescription,
-
-        //use ids (all as team members)
-        List<Long> memberIds
+        String phase,
 ) {
 }
