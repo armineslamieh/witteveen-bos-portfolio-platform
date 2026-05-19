@@ -29,18 +29,21 @@ public class PhaseApprovalService {
     private final UserRepository userRepository;
     private final ComplexityService complexityService;
     private final ProjectRiskService projectRiskService;
+    private final NotificationService notificationService;
 
     public PhaseApprovalService(
             PhaseApprovalRequestRepository approvalRepository,
             ProjectRepository projectRepository,
             UserRepository userRepository,
             ComplexityService complexityService,
-            ProjectRiskService projectRiskService) {
+            ProjectRiskService projectRiskService,
+            NotificationService notificationService) {
         this.approvalRepository = approvalRepository;
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.complexityService = complexityService;
         this.projectRiskService = projectRiskService;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -145,6 +148,16 @@ public class PhaseApprovalService {
         Project project = approval.getProject();
         project.advancePhase();
         projectRepository.save(project);
+
+        notificationService.notify(
+            notificationService.getProjectMembers(project),
+            reviewedBy,
+            project,
+            NotificationType.PHASE_CHANGED,
+            "project",
+            project.getId(),
+            project.getName() + " advanced to " + project.getPhase().name().replace('_', ' ')
+        );
 
         PhaseApprovalRequest saved = approvalRepository.save(approval);
 

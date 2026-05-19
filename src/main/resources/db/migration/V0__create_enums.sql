@@ -33,6 +33,20 @@ CREATE TYPE lesson_type_enum AS ENUM (
     'IMPROVEMENT'
 );
 
+CREATE TYPE notification_type AS ENUM (
+    'MENTION',
+    'TASK_ASSIGNED',
+    'TASK_COMPLETED',
+    'TASK_OVERDUE',
+    'MILESTONE_APPROACHING',
+    'PHASE_CHANGED',
+    'LOG_ADDED',
+    'RISK_ADDED',
+    'MEMBER_ADDED',
+    'MEMBER_REMOVED',
+    'PROJECT_CLOSED'
+);
+
 CREATE TYPE project_status_type AS ENUM (
     'ON_TRACK',
     'MONITOR',
