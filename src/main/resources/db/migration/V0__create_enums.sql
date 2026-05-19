@@ -32,3 +32,10 @@ CREATE TYPE lesson_type_enum AS ENUM (
     'WENT_WRONG',
     'IMPROVEMENT'
 );
+
+CREATE TYPE project_status_type AS ENUM (
+    'ON_TRACK',
+    'MONITOR',
+    'AT_RISK',
+    'DELAYED'
+);

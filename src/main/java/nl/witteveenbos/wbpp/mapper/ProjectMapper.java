@@ -20,6 +20,7 @@ public class ProjectMapper {
                 project.getLead() != null ? project.getLead().getFullName() : null,
                 project.getLead() != null ? project.getLead().getId() : null,
                 project.getPhase(),
+                project.getStatus(),
                 project.isComplex(),
                 project.getCountry(),
                 project.getBudget(),
