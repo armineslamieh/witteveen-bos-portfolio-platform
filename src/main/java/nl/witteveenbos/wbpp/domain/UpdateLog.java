@@ -1,5 +1,7 @@
 package nl.witteveenbos.wbpp.domain;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -31,6 +33,9 @@ public class UpdateLog {
     @NotNull
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
+
+    @Column(name = "created_at", nullable = false)
+private LocalDateTime createdAt = LocalDateTime.now();
 
 
 }
