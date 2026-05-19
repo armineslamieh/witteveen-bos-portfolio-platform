@@ -36,15 +36,17 @@ public class ProjectService {
     private final ClientRepository clientRepository;
     private final MilestoneRepository milestoneRepository;
     private final MilestoneTaskRepository milestoneTaskRepository;
+    private final NotificationService notificationService;
     private final PhaseApprovalService phaseApprovalService;
 
 
-    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, MilestoneRepository milestoneRepository, MilestoneTaskRepository milestoneTaskRepository, PhaseApprovalService phaseApprovalService) {
+    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, MilestoneRepository milestoneRepository, MilestoneTaskRepository milestoneTaskRepository, NotificationService notificationService, PhaseApprovalService phaseApprovalService) {
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.clientRepository = clientRepository;
         this.milestoneRepository = milestoneRepository;
         this.milestoneTaskRepository = milestoneTaskRepository;
+        this.notificationService = notificationService;
         this.phaseApprovalService = phaseApprovalService;
     }
 
@@ -123,6 +125,18 @@ public class ProjectService {
         if (!removed) {
             throw new RuntimeException("User is not a member of this project");
         }
+
+        projectRepository.save(project);
+
+        notificationService.notify(
+                List.of(user),
+                getCurrentUser(),
+                project,
+                NotificationType.MEMBER_REMOVED,
+                "member",
+                user.getId(),
+                user.getFullName() + " was removed from " + project.getName()
+        );
     }
 
 
@@ -139,6 +153,17 @@ public class ProjectService {
         }
 
         project.addMember(user, UserRole.TEAM_MEMBER);
+        projectRepository.save(project);
+
+        notificationService.notify(
+                List.of(user),
+                getCurrentUser(),
+                project,
+                NotificationType.MEMBER_ADDED,
+                "member",
+                user.getId(),
+                user.getFullName() + " was added to " + project.getName()
+        );
 
     }
 
@@ -195,6 +220,19 @@ public class ProjectService {
         Project saved = projectRepository.save(project);
 
         ProjectTask savedTask = saved.getTasks().get(saved.getTasks().size() - 1);
+
+        if (assignee != null) {
+            notificationService.notify(
+                    List.of(assignee),
+                    getCurrentUser(),
+                    project,
+                    NotificationType.TASK_ASSIGNED,
+                    "task",
+                    savedTask.getId(),
+                    "You were assigned the task \"" + savedTask.getTitle() + "\""
+            );
+        }
+
         return ProjectTaskMapper.toDTO(savedTask);
     }
 
@@ -210,6 +248,17 @@ public class ProjectService {
         Project saved = projectRepository.save(project);
 
         ProjectRisk savedRisk = saved.getProjectRisksList().get(saved.getProjectRisksList().size() - 1);
+
+        notificationService.notify(
+            notificationService.getProjectLeaders(saved),
+            getCurrentUser(),
+            saved,
+            NotificationType.RISK_ADDED,
+            "risk",
+            savedRisk.getId(),
+            "A new risk was added to " + saved.getName()
+        );
+
         return ProjectRiskMapper.toDTO(savedRisk);
 
 
@@ -254,9 +303,22 @@ public class ProjectService {
         Project project = findProjectById(projectId);
         requireProjectMember(project);
         ProjectTask task = project.getTasks().stream().filter(t -> t.getId().equals(taskId)).findFirst().orElseThrow(() -> new RuntimeException("Task not found"));
+        boolean wasDone = task.isDone();
         task.toggle();
 
         projectRepository.save(project);
+
+        if (!wasDone && task.isDone()) {
+            notificationService.notify(
+                    notificationService.getProjectLeaders(project),
+                    getCurrentUser(),
+                    project,
+                    NotificationType.TASK_COMPLETED,
+                    "task",
+                    task.getId(),
+                    "Task \"" + task.getTitle() + "\" was completed"
+            );
+        }
 
         return ProjectTaskMapper.toDTO(task);
 
@@ -270,13 +332,40 @@ public class ProjectService {
 
 
         UpdateLog newLog = new UpdateLog();
+        if (user == null) {
+            user = getCurrentUser();
+        }
         newLog.setAuthor(user);
         newLog.setProject(project);
         newLog.setContent(updateLogRequestDTO.content());
         project.getLogs().add(newLog);
-        projectRepository.save(project);
+        Project saved = projectRepository.save(project);
 
-        return UpdateLogMapper.toDTO(newLog);
+        UpdateLog savedLog = saved.getLogs().get(saved.getLogs().size() - 1);
+
+        notificationService.notify(
+                notificationService.getProjectMembers(saved),
+                user,
+                saved,
+                NotificationType.LOG_ADDED,
+                "log",
+                savedLog.getId(),
+                user.getFullName() + " added a new entry to the log on " + saved.getName()
+        );
+
+        for (User mentionedUser : notificationService.findUsersByMentions(saved, updateLogRequestDTO.content())) {
+            notificationService.notify(
+                    List.of(mentionedUser),
+                    user,
+                    saved,
+                    NotificationType.MENTION,
+                    "log",
+                    savedLog.getId(),
+                    mentionedUser.getFullName() + " was mentioned in " + saved.getName()
+            );
+        }
+
+        return UpdateLogMapper.toDTO(savedLog);
 
     }
 
@@ -359,7 +448,19 @@ public class ProjectService {
         task.setAssignee(resolveProjectMember(milestone.getProject(), taskRequestDTO.assigneeId(), true));
 
         milestone.addTask(task);
-        milestoneRepository.save(milestone);
+        Milestone savedMilestone = milestoneRepository.save(milestone);
+
+        if (task.getAssignee() != null) {
+            notificationService.notify(
+                    List.of(task.getAssignee()),
+                    getCurrentUser(),
+                    savedMilestone.getProject(),
+                    NotificationType.TASK_ASSIGNED,
+                    "milestone_task",
+                    task.getId(),
+                    "You were assigned the task \"" + task.getTitle() + "\""
+            );
+        }
 
         return MilestoneTaskMapper.toDTO(task);
     }
@@ -370,6 +471,9 @@ public class ProjectService {
                 .orElseThrow(() -> new RuntimeException("Milestone task not found"));
         requireProjectManagementAccess(task.getMilestone().getProject());
 
+        boolean wasDone = task.isDone();
+        User previousAssignee = task.getAssignee();
+
         task.setTitle(taskRequestDTO.title());
         task.setDescription(taskRequestDTO.description());
         task.setDueDate(taskRequestDTO.dueDate());
@@ -377,6 +481,31 @@ public class ProjectService {
         task.setAssignee(resolveProjectMember(task.getMilestone().getProject(), taskRequestDTO.assigneeId(), true));
 
         MilestoneTask saved = milestoneTaskRepository.save(task);
+
+        if (saved.getAssignee() != null && (previousAssignee == null || !previousAssignee.getId().equals(saved.getAssignee().getId()))) {
+            notificationService.notify(
+                List.of(saved.getAssignee()),
+                getCurrentUser(),
+                saved.getMilestone().getProject(),
+                NotificationType.TASK_ASSIGNED,
+                "milestone_task",
+                saved.getId(),
+                "You were assigned the task \"" + saved.getTitle() + "\""
+            );
+        }
+
+        if (!wasDone && saved.isDone()) {
+            notificationService.notify(
+                notificationService.getProjectLeaders(saved.getMilestone().getProject()),
+                getCurrentUser(),
+                saved.getMilestone().getProject(),
+                NotificationType.TASK_COMPLETED,
+                "milestone_task",
+                saved.getId(),
+                "Task \"" + saved.getTitle() + "\" was completed"
+            );
+        }
+
         return MilestoneTaskMapper.toDTO(saved);
     }
 
