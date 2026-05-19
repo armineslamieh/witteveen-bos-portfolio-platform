@@ -3,34 +3,48 @@ package nl.witteveenbos.wbpp.service;
 import nl.witteveenbos.wbpp.domain.*;
 import nl.witteveenbos.wbpp.dto.request.*;
 import nl.witteveenbos.wbpp.dto.response.ProjectResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.MilestoneResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.MilestoneTaskResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectRiskResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectTaskResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.UpdateLogResponseDTO;
+import nl.witteveenbos.wbpp.mapper.MilestoneMapper;
+import nl.witteveenbos.wbpp.mapper.MilestoneTaskMapper;
 import nl.witteveenbos.wbpp.mapper.ProjectMapper;
 import nl.witteveenbos.wbpp.mapper.ProjectRiskMapper;
 import nl.witteveenbos.wbpp.mapper.ProjectTaskMapper;
 import nl.witteveenbos.wbpp.mapper.UpdateLogMapper;
 import nl.witteveenbos.wbpp.repository.ClientRepository;
+import nl.witteveenbos.wbpp.repository.MilestoneRepository;
+import nl.witteveenbos.wbpp.repository.MilestoneTaskRepository;
 import nl.witteveenbos.wbpp.repository.ProjectRepository;
 import nl.witteveenbos.wbpp.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
     private final ClientRepository clientRepository;
+    private final MilestoneRepository milestoneRepository;
+    private final MilestoneTaskRepository milestoneTaskRepository;
     private final PhaseApprovalService phaseApprovalService;
 
 
-    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, PhaseApprovalService phaseApprovalService) {
+    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, MilestoneRepository milestoneRepository, MilestoneTaskRepository milestoneTaskRepository, PhaseApprovalService phaseApprovalService) {
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.clientRepository = clientRepository;
+        this.milestoneRepository = milestoneRepository;
+        this.milestoneTaskRepository = milestoneTaskRepository;
         this.phaseApprovalService = phaseApprovalService;
     }
 
@@ -97,6 +111,7 @@ public class ProjectService {
 
     public void removeUserFromProject(Long projectId, Long userId) {
         Project project = findProjectById(projectId);
+        requireProjectManagementAccess(project);
         User user = findUserById(userId);
 
         if (project.getLead() != null && project.getLead().getId().equals(userId)) {
@@ -113,6 +128,7 @@ public class ProjectService {
 
     public void addTeamMember(Long projectId, Long userId) {
         Project project = findProjectById(projectId);
+        requireProjectManagementAccess(project);
         User user = findUserById(userId);
 
         boolean alreadyMember = project.getMembers().stream()
@@ -126,14 +142,48 @@ public class ProjectService {
 
     }
 
+    @Transactional
+    public ProjectResponseDTO updateMemberRole(Long projectId, Long userId, ProjectMemberRoleRequestDTO requestDTO) {
+        Project project = findProjectById(projectId);
+        requireProjectManagementAccess(project);
+
+        ProjectMember member = findProjectMember(project, userId);
+        if (member == null) {
+            throw new RuntimeException("User is not a member of this project");
+        }
+
+        User targetUser = member.getUser();
+        if (targetUser == null) {
+            throw new RuntimeException("User not found");
+        }
+
+        if (project.getLead() != null && project.getLead().getId().equals(targetUser.getId()) && requestDTO.memberRole() != UserRole.PROJECT_LEADER) {
+            throw new AccessDeniedException("The current project lead must keep the PROJECT_LEADER role");
+        }
+
+        if (requestDTO.memberRole() == UserRole.PROJECT_LEADER) {
+            ProjectMember currentLeadMember = project.getMembers().stream()
+                    .filter(existing -> existing.getMemberRole() != null && existing.getMemberRole().equals(UserRole.PROJECT_LEADER.name()))
+                    .findFirst()
+                    .orElse(null);
+
+            if (currentLeadMember != null && !currentLeadMember.getUser().getId().equals(targetUser.getId())) {
+                currentLeadMember.setMemberRole(UserRole.TEAM_MEMBER.name());
+            }
+
+            project.setLead(targetUser);
+        }
+
+        member.setMemberRole(requestDTO.memberRole().name());
+        Project saved = projectRepository.save(project);
+        return ProjectMapper.toDTO(saved);
+    }
+
 
     public ProjectTaskResponseDTO addTaskToProject(ProjectTaskRequestDTO projectTaskRequestDTO) {
         Project project = findProjectById(projectTaskRequestDTO.projectId());
-        User assignee = null;
-        if (projectTaskRequestDTO.assigneeId() != null) {
-            assignee = userRepository.findById(projectTaskRequestDTO.assigneeId()).orElseThrow(() -> new RuntimeException("User not found"));
-
-        }
+        requireProjectManagementAccess(project);
+        User assignee = resolveProjectMember(project, projectTaskRequestDTO.assigneeId(), true);
 
         ProjectTask task = new ProjectTask();
         task.setTitle(projectTaskRequestDTO.title());
@@ -151,6 +201,7 @@ public class ProjectService {
 
     public ProjectRiskResponseDTO addRiskToProject(ProjectRiskRequestDTO projectRiskRequestDTO) {
         Project project = findProjectById(projectRiskRequestDTO.projectId());
+        requireProjectManagementAccess(project);
 
         ProjectRisk projectRisk = new ProjectRisk();
         projectRisk.setDescription(projectRiskRequestDTO.description());
@@ -201,6 +252,7 @@ public class ProjectService {
 
     public ProjectTaskResponseDTO toggleTask(Long projectId, Long taskId) {
         Project project = findProjectById(projectId);
+        requireProjectMember(project);
         ProjectTask task = project.getTasks().stream().filter(t -> t.getId().equals(taskId)).findFirst().orElseThrow(() -> new RuntimeException("Task not found"));
         task.toggle();
 
@@ -213,10 +265,8 @@ public class ProjectService {
 
     public UpdateLogResponseDTO addLogToProject(UpdateLogRequestDTO updateLogRequestDTO) {
         Project project = findProjectById(updateLogRequestDTO.projectId());
-        User user = null;
-        if (updateLogRequestDTO.authorId() != null) {
-            user = findUserById(updateLogRequestDTO.authorId());
-        }
+        requireProjectMember(project);
+        User user = getCurrentUser();
 
 
         UpdateLog newLog = new UpdateLog();
@@ -241,6 +291,95 @@ public class ProjectService {
         return ProjectMapper.toDTO(saved);
     }
 
+    @Transactional
+    public MilestoneResponseDTO createMilestone(Long projectId, MilestoneRequestDTO milestoneRequestDTO) {
+        Project project = findProjectById(projectId);
+        requireProjectManagementAccess(project);
+
+        Milestone milestone = new Milestone();
+        milestone.setTitle(milestoneRequestDTO.title());
+        milestone.setDescription(milestoneRequestDTO.description());
+        milestone.setDueDate(milestoneRequestDTO.dueDate());
+        project.addMilestone(milestone);
+
+        projectRepository.save(project);
+        return MilestoneMapper.toDTO(milestone);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MilestoneResponseDTO> getMilestonesByProject(Long projectId) {
+        Project project = findProjectById(projectId);
+        requireProjectMember(project);
+
+        return project.getMilestones().stream()
+                .map(MilestoneMapper::toDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MilestoneTaskResponseDTO> getMilestoneTasks(Long projectId, Long milestoneId) {
+        Project project = findProjectById(projectId);
+        requireProjectMember(project);
+
+        Milestone milestone = project.getMilestones().stream()
+                .filter(item -> item.getId().equals(milestoneId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Milestone not found"));
+
+        return milestone.getTasks().stream()
+                .map(MilestoneTaskMapper::toDTO)
+                .toList();
+    }
+
+    @Transactional
+    public MilestoneResponseDTO updateMilestone(Long projectId, Long milestoneId, MilestoneRequestDTO milestoneRequestDTO) {
+        Milestone milestone = milestoneRepository.findByIdAndProjectId(milestoneId, projectId)
+                .orElseThrow(() -> new RuntimeException("Milestone not found"));
+        requireProjectManagementAccess(milestone.getProject());
+
+        milestone.setTitle(milestoneRequestDTO.title());
+        milestone.setDescription(milestoneRequestDTO.description());
+        milestone.setDueDate(milestoneRequestDTO.dueDate());
+
+        Milestone saved = milestoneRepository.save(milestone);
+        return MilestoneMapper.toDTO(saved);
+    }
+
+    @Transactional
+    public MilestoneTaskResponseDTO createMilestoneTask(Long projectId, Long milestoneId, MilestoneTaskRequestDTO taskRequestDTO) {
+        Milestone milestone = milestoneRepository.findByIdAndProjectId(milestoneId, projectId)
+                .orElseThrow(() -> new RuntimeException("Milestone not found"));
+        requireProjectManagementAccess(milestone.getProject());
+
+        MilestoneTask task = new MilestoneTask();
+        task.setTitle(taskRequestDTO.title());
+        task.setDescription(taskRequestDTO.description());
+        task.setDueDate(taskRequestDTO.dueDate());
+        task.setDone(taskRequestDTO.done() != null ? taskRequestDTO.done() : Boolean.FALSE);
+        task.setAssignee(resolveProjectMember(milestone.getProject(), taskRequestDTO.assigneeId(), true));
+
+        milestone.addTask(task);
+        milestoneRepository.save(milestone);
+
+        return MilestoneTaskMapper.toDTO(task);
+    }
+
+    @Transactional
+    public MilestoneTaskResponseDTO updateMilestoneTask(Long projectId, Long milestoneId, Long taskId, MilestoneTaskRequestDTO taskRequestDTO) {
+        MilestoneTask task = milestoneTaskRepository.findByIdAndMilestoneIdAndMilestoneProjectId(taskId, milestoneId, projectId)
+                .orElseThrow(() -> new RuntimeException("Milestone task not found"));
+        requireProjectManagementAccess(task.getMilestone().getProject());
+
+        task.setTitle(taskRequestDTO.title());
+        task.setDescription(taskRequestDTO.description());
+        task.setDueDate(taskRequestDTO.dueDate());
+        task.setDone(taskRequestDTO.done() != null ? taskRequestDTO.done() : task.getDone());
+        task.setAssignee(resolveProjectMember(task.getMilestone().getProject(), taskRequestDTO.assigneeId(), true));
+
+        MilestoneTask saved = milestoneTaskRepository.save(task);
+        return MilestoneTaskMapper.toDTO(saved);
+    }
+
 
     // helpers
 
@@ -252,6 +391,57 @@ public class ProjectService {
     private Client findClientById(Long id) {
         return clientRepository.findById(id).orElseThrow(() -> new RuntimeException("Client not found"));
 
+    }
+
+    private User getCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof User user) {
+            return user;
+        }
+        throw new AccessDeniedException("Authenticated user not found");
+    }
+
+    private ProjectMember findProjectMember(Project project, Long userId) {
+        return project.getMembers().stream()
+                .filter(member -> member.getUser() != null && member.getUser().getId().equals(userId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private void requireProjectMember(Project project) {
+        User currentUser = getCurrentUser();
+        if (findProjectMember(project, currentUser.getId()) == null) {
+            throw new AccessDeniedException("Only project members can perform this action");
+        }
+    }
+
+    private void requireProjectManagementAccess(Project project) {
+        User currentUser = getCurrentUser();
+        ProjectMember membership = findProjectMember(project, currentUser.getId());
+
+        if (membership == null) {
+            throw new AccessDeniedException("Only project members can manage this project");
+        }
+
+        Set<String> allowedRoles = Set.of(UserRole.PROJECT_LEADER.name(), UserRole.DEPARTMENT_LEADER.name());
+        if (!allowedRoles.contains(membership.getMemberRole())) {
+            throw new AccessDeniedException("Only the project leader or department leader can manage milestones and tasks");
+        }
+    }
+
+    private User resolveProjectMember(Project project, Long userId, boolean allowNull) {
+        if (userId == null) {
+            if (allowNull) {
+                return null;
+            }
+            throw new AccessDeniedException("Assignee is required");
+        }
+
+        User user = findUserById(userId);
+        if (findProjectMember(project, userId) == null) {
+            throw new AccessDeniedException("Assignee must be a member of this project");
+        }
+        return user;
     }
 
     private Project findProjectById(Long id) {

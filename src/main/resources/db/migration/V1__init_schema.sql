@@ -33,25 +33,28 @@ CREATE TABLE clients
 -- ------------------------------------------------------------
 CREATE TABLE projects
 (
-    id                     BIGSERIAL      PRIMARY KEY,
-    code                   INTEGER        NOT NULL UNIQUE,
-    name                   VARCHAR(300)   NOT NULL,
+    id                     BIGSERIAL           PRIMARY KEY,
+    code                   INTEGER             NOT NULL UNIQUE,
+    name                   VARCHAR(300)        NOT NULL,
     short_name             VARCHAR(50),
     description            VARCHAR(500),
     complexity_description VARCHAR(500),
     complexity_rating      VARCHAR(20),
-    is_complex             BOOLEAN        NOT NULL DEFAULT FALSE,
-    phase                  phase_type     NOT NULL DEFAULT 'NEW_REQUEST',
+    is_complex             BOOLEAN             NOT NULL DEFAULT FALSE,
+    phase                  phase_type          NOT NULL DEFAULT 'NEW_REQUEST',
+    project_status         project_status_type NOT NULL DEFAULT 'ON_TRACK',
     country                VARCHAR(100),
-    client_id              BIGINT         REFERENCES clients (id),
-    lead_user_id           BIGINT         REFERENCES users (id),
-    closed_by_id           BIGINT         REFERENCES users (id),
+    client_id              BIGINT              REFERENCES clients (id),
+    lead_user_id           BIGINT              REFERENCES users (id),
+    closed_by_id           BIGINT              REFERENCES users (id),
     budget                 NUMERIC(14, 2),
-    budget_spent           NUMERIC(14, 2) NOT NULL DEFAULT 0
+    budget_spent           NUMERIC(14, 2)      NOT NULL DEFAULT 0
 );
 
 -- ------------------------------------------------------------
 -- Project members
+-- Each user can have a different role per project.
+-- Only DEPARTMENT_LEADER or PROJECT_LEADER may manage these.
 -- ------------------------------------------------------------
 CREATE TABLE project_members
 (
@@ -62,7 +65,7 @@ CREATE TABLE project_members
 );
 
 -- ------------------------------------------------------------
--- Project partners
+-- Project partners / suppliers
 -- ------------------------------------------------------------
 CREATE TABLE project_partners
 (
@@ -73,7 +76,50 @@ CREATE TABLE project_partners
 );
 
 -- ------------------------------------------------------------
--- Project tasks
+-- Project risks
+-- Visible in both proposal and execution phases.
+-- ------------------------------------------------------------
+CREATE TABLE project_risks
+(
+    id          BIGSERIAL     PRIMARY KEY,
+    project_id  BIGINT        NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    description VARCHAR(500)  NOT NULL,
+    severity    severity_type NOT NULL DEFAULT 'MEDIUM'
+);
+
+-- ------------------------------------------------------------
+-- Milestones (proposal phase planning)
+-- Each project may have many milestones.
+-- ------------------------------------------------------------
+CREATE TABLE milestones
+(
+    id         BIGSERIAL    PRIMARY KEY,
+    project_id BIGINT       NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    title      VARCHAR(300) NOT NULL,
+    description TEXT,
+    due_date   DATE,
+    created_at TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+
+-- ------------------------------------------------------------
+-- Milestone tasks
+-- Tasks that belong to a specific milestone.
+-- Assignee must be a project member.
+-- ------------------------------------------------------------
+CREATE TABLE milestone_tasks
+(
+    id           BIGSERIAL    PRIMARY KEY,
+    milestone_id BIGINT       NOT NULL REFERENCES milestones (id) ON DELETE CASCADE,
+    title        VARCHAR(300) NOT NULL,
+    description  TEXT,
+    assignee_id  BIGINT       REFERENCES users (id),
+    done         BOOLEAN      NOT NULL DEFAULT FALSE,
+    due_date     DATE
+);
+
+-- ------------------------------------------------------------
+-- Project tasks (execution phase — flat task list per project)
+-- Separate from milestone tasks for the execution phase view.
 -- ------------------------------------------------------------
 CREATE TABLE project_tasks
 (
@@ -86,25 +132,16 @@ CREATE TABLE project_tasks
 );
 
 -- ------------------------------------------------------------
--- Update logs
+-- Update logs (execution phase — project activity log)
+-- Any project member may post a log entry.
 -- ------------------------------------------------------------
 CREATE TABLE update_logs
 (
     id         BIGSERIAL PRIMARY KEY,
     project_id BIGINT    NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
     author_id  BIGINT    REFERENCES users (id),
-    content    TEXT      NOT NULL
-);
-
--- ------------------------------------------------------------
--- Project risks
--- ------------------------------------------------------------
-CREATE TABLE project_risks
-(
-    id          BIGSERIAL     PRIMARY KEY,
-    project_id  BIGINT        NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
-    description VARCHAR(500)  NOT NULL,
-    severity    severity_type NOT NULL DEFAULT 'MEDIUM'
+    content    TEXT      NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 -- ------------------------------------------------------------
@@ -121,7 +158,8 @@ CREATE TABLE project_documents
 
 -- ------------------------------------------------------------
 -- Phase approval requests
--- Audit trail for phase transitions and approval state
+-- Audit trail for phase transitions.
+-- Requested by PROJECT_LEADER, reviewed by DEPARTMENT_LEADER.
 -- ------------------------------------------------------------
 CREATE TABLE phase_approval_requests
 (
@@ -139,7 +177,7 @@ CREATE TABLE phase_approval_requests
 );
 
 -- ------------------------------------------------------------
--- Evaluations
+-- Evaluations (evaluation phase)
 -- ------------------------------------------------------------
 CREATE TABLE evaluations
 (
@@ -156,7 +194,7 @@ CREATE TABLE evaluations
 );
 
 -- ------------------------------------------------------------
--- Lessons learned
+-- Lessons learned (evaluation phase)
 -- ------------------------------------------------------------
 CREATE TABLE lessons
 (
@@ -167,7 +205,7 @@ CREATE TABLE lessons
 );
 
 -- ------------------------------------------------------------
--- Closure checklist
+-- Closure checklist (evaluation phase)
 -- ------------------------------------------------------------
 CREATE TABLE closure_checklist
 (
@@ -183,24 +221,37 @@ CREATE TABLE closure_checklist
 -- ============================================================
 
 -- Projects
-CREATE INDEX idx_projects_code       ON projects (code);
-CREATE INDEX idx_projects_phase      ON projects (phase);
-CREATE INDEX idx_projects_lead       ON projects (lead_user_id);
-CREATE INDEX idx_projects_closed_by  ON projects (closed_by_id);
+CREATE INDEX idx_projects_code           ON projects (code);
+CREATE INDEX idx_projects_phase          ON projects (phase);
+CREATE INDEX idx_projects_status         ON projects (project_status);
+CREATE INDEX idx_projects_lead           ON projects (lead_user_id);
+CREATE INDEX idx_projects_closed_by      ON projects (closed_by_id);
 
--- Tasks
-CREATE INDEX idx_tasks_project       ON project_tasks (project_id);
-CREATE INDEX idx_tasks_assignee      ON project_tasks (assignee_id);
+-- Members
+CREATE INDEX idx_members_user            ON project_members (user_id);
+
+-- Risks
+CREATE INDEX idx_risks_project           ON project_risks (project_id);
+
+-- Milestones
+CREATE INDEX idx_milestones_project      ON milestones (project_id);
+CREATE INDEX idx_milestone_tasks_ms      ON milestone_tasks (milestone_id);
+CREATE INDEX idx_milestone_tasks_assignee ON milestone_tasks (assignee_id);
+
+-- Project tasks (execution phase)
+CREATE INDEX idx_tasks_project           ON project_tasks (project_id);
+CREATE INDEX idx_tasks_assignee          ON project_tasks (assignee_id);
 
 -- Update logs
-CREATE INDEX idx_logs_project        ON update_logs (project_id);
+CREATE INDEX idx_logs_project            ON update_logs (project_id);
+CREATE INDEX idx_logs_created_at         ON update_logs (created_at DESC);
 
 -- Lessons
-CREATE INDEX idx_lessons_project     ON lessons (project_id);
-CREATE INDEX idx_lessons_type        ON lessons (lesson_type);
+CREATE INDEX idx_lessons_project         ON lessons (project_id);
+CREATE INDEX idx_lessons_type            ON lessons (lesson_type);
 
 -- Phase approvals
-CREATE INDEX idx_phase_approvals_status          ON phase_approval_requests (status);
-CREATE INDEX idx_phase_approvals_project         ON phase_approval_requests (project_id);
-CREATE INDEX idx_phase_approvals_project_status  ON phase_approval_requests (project_id, status);
-CREATE INDEX idx_phase_approvals_requested_at    ON phase_approval_requests (requested_at DESC);
+CREATE INDEX idx_phase_approvals_status         ON phase_approval_requests (status);
+CREATE INDEX idx_phase_approvals_project        ON phase_approval_requests (project_id);
+CREATE INDEX idx_phase_approvals_project_status ON phase_approval_requests (project_id, status);
+CREATE INDEX idx_phase_approvals_requested_at   ON phase_approval_requests (requested_at DESC);
