@@ -15,11 +15,23 @@ type ProjectApiResponse = {
   leadName: string;
   leadUserId: number;
   phase: 'NEW_REQUEST' | 'PROPOSAL' | 'EXECUTION' | 'EVALUATION' | 'DONE';
+  status: 'ON_TRACK' | 'MONITOR' | 'AT_RISK' | 'DELAYED';
   isComplex: boolean;
   country: string;
   complexityRating?: 'LOW' | 'MEDIUM' | 'HIGH' | 'VERY_HIGH';
   complexityDescription?: string;
+  members?: Array<{
+    id: number;
+    name: string;
+    role: string;
+  }>;
 };
+
+export interface ProjectMember {
+  id: number;
+  name: string;
+  role: string;
+}
 
 export interface Project {
   id: number;
@@ -30,8 +42,10 @@ export interface Project {
   country: string;
   lead: string;
   phase: 'NEW_REQUEST' | 'PROPOSAL' | 'EXECUTION' | 'EVALUATION' | 'DONE';
+  status: 'ON_TRACK' | 'MONITOR' | 'AT_RISK' | 'DELAYED';
   complexity: boolean;
   complexityRating?: 'LOW' | 'MEDIUM' | 'HIGH' | 'VERY_HIGH';
+  members: ProjectMember[];
 }
 
 const mapProject = (project: ProjectApiResponse): Project => {
@@ -44,8 +58,10 @@ const mapProject = (project: ProjectApiResponse): Project => {
     country: project.country,
     lead: project.leadName,
     phase: project.phase,
+    status: project.status,
     complexity: project.isComplex,
     complexityRating: project.complexityRating,
+    members: project.members ?? [],
   };
 };
 

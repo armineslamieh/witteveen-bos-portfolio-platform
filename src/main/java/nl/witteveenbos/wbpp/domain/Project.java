@@ -79,6 +79,13 @@ public class Project {
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ClosureChecklistItem> closureChecklist = new ArrayList<>();
 
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Milestone> milestones = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "project_status", nullable = false, length = 20)
+    private ProjectStatus status = ProjectStatus.ON_TRACK;
+
     @Column(precision = 14, scale = 2)
     private BigDecimal budget;
 
@@ -133,6 +140,11 @@ public class Project {
     public void addRisk(ProjectRisk risk){
         projectRisksList.add(risk);
         risk.setProject(this);
+    }
+
+    public void addMilestone(Milestone milestone) {
+        milestones.add(milestone);
+        milestone.setProject(this);
     }
 
     public void addTask(ProjectTask projectTask){
