@@ -2,6 +2,7 @@ package nl.witteveenbos.wbpp.dto.response;
 
 import nl.witteveenbos.wbpp.domain.ComplexityRating;
 import nl.witteveenbos.wbpp.domain.Phase;
+import nl.witteveenbos.wbpp.domain.ProjectStatus;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -22,6 +23,7 @@ public record ProjectResponseDTO(
         Long leadUserId,
 
         Phase phase,
+        ProjectStatus status,
         boolean isComplex,
         String country,
 

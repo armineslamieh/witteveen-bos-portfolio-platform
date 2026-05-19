@@ -9,6 +9,7 @@ import { useProject } from '../hooks/useProjects';
 import { useApprovalHistory, useRequestApproval } from '../hooks/useApprovals';
 import { ApprovalStatusBanner } from '../components/approvals/ApprovalStatusBanner';
 import { ApprovalHistoryList } from '../components/approvals/ApprovalHistoryList';
+import ProjectPhaseWorkspace from '../components/projects/ProjectPhaseWorkspace';
 import { useAuthStore } from '../store/authStore';
 
 const ProjectDetailPage: React.FC = () => {
@@ -55,6 +56,20 @@ const ProjectDetailPage: React.FC = () => {
 
   const isProjectLeader = user?.role === 'PROJECT_LEADER' || user?.role === 'PROJECT_MANAGER';
   const latestApproval = approvalHistory[0] || null;
+  const phaseBadgeClass = {
+    NEW_REQUEST: 'bg-blue-100 text-blue-800',
+    PROPOSAL: 'bg-purple-100 text-purple-800',
+    EXECUTION: 'bg-orange-100 text-orange-800',
+    EVALUATION: 'bg-yellow-100 text-yellow-800',
+    DONE: 'bg-green-100 text-green-800',
+  }[project.phase];
+
+  const statusBadgeClass = {
+    ON_TRACK: 'bg-green-100 text-green-800',
+    MONITOR: 'bg-yellow-100 text-yellow-800',
+    AT_RISK: 'bg-orange-100 text-orange-800',
+    DELAYED: 'bg-red-100 text-red-800',
+  }[project.status];
 
   const handleRequestApproval = () => {
     if (!isRequesting && isProjectLeader) {
@@ -101,7 +116,7 @@ const ProjectDetailPage: React.FC = () => {
                 <h1 className="text-3xl font-bold text-gray-800 mt-2">{project.name}</h1>
               </div>
               <div className="flex gap-2">
-                <span className="px-4 py-2 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
+                <span className={`px-4 py-2 rounded-full text-sm font-semibold ${phaseBadgeClass}`}>
                   {project.phase.replace(/_/g, ' ')}
                 </span>
                 <span
@@ -112,6 +127,9 @@ const ProjectDetailPage: React.FC = () => {
                   }`}
                 >
                   {project.complexity ? 'Complex' : 'Non-Complex'}
+                </span>
+                <span className={`px-4 py-2 rounded-full text-sm font-semibold ${statusBadgeClass}`}>
+                  {project.status.replace(/_/g, ' ')}
                 </span>
               </div>
             </div>
@@ -134,9 +152,24 @@ const ProjectDetailPage: React.FC = () => {
                 <p className="text-xs font-semibold text-gray-500 uppercase">Project Lead</p>
                 <p className="text-gray-800 font-medium mt-1">{project.lead}</p>
               </div>
+              <div>
+                <p className="text-xs font-semibold text-gray-500 uppercase">Team Members</p>
+                <p className="text-gray-800 font-medium mt-1">{project.members.length}</p>
+              </div>
             </div>
           </div>
         </div>
+
+        {(project.phase === 'PROPOSAL' || project.phase === 'EXECUTION') && (
+          <div className="mb-6">
+            <ProjectPhaseWorkspace
+              projectId={project.id}
+              phase={project.phase}
+              projectStatus={project.status}
+              members={project.members}
+            />
+          </div>
+        )}
 
         {/* Approval Status Banner */}
         {isProjectLeader && (
