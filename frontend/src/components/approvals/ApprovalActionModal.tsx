@@ -29,7 +29,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
   const rejectMutation = useRejectRequest();
   const isLoading = approveMutation.isPending || rejectMutation.isPending;
 
-  const isNewRequestToProposal =
+  const isProjectCreationApproval =
     approval?.fromPhase === 'NEW_REQUEST' && approval?.toPhase === 'PROPOSAL';
 
   const isApproveCommentValid = comment.trim().length > 0 || !comment;
@@ -59,7 +59,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
   }, [approval, isOpen]);
 
   const handleApprove = async () => {
-    if (isNewRequestToProposal && riskFormRef.current) {
+    if (isProjectCreationApproval && riskFormRef.current) {
       if (!riskFormRef.current.validate?.()) {
         return;
       }
@@ -73,7 +73,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
         payload: {
           comment: comment || undefined,
           initialRisks:
-            isNewRequestToProposal && risks.length > 0 ? risks : undefined,
+            isProjectCreationApproval && risks.length > 0 ? risks : undefined,
         },
       },
       {
@@ -103,7 +103,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
   if (!isOpen || !approval) return null;
 
   const showActionDetails = action !== null;
-  const actionLabel = action === 'approve' ? 'Approve Transition' : 'Reject Transition';
+  const actionLabel = action === 'approve' ? 'Create Project' : 'Reject Request';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/10 backdrop-blur-sm">
@@ -118,7 +118,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
               {showActionDetails ? actionLabel : 'Review Transition'}
             </h2>
             <p className="mt-1 text-sm text-[#3B4A57]">
-              {approval.projectName} | {approval.fromPhase} to {approval.toPhase}
+              {approval.projectName} | {isProjectCreationApproval ? 'Project creation request' : `${approval.fromPhase} to ${approval.toPhase}`}
             </p>
           </div>
           <button
@@ -169,8 +169,8 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
                 />
               </div>
 
-              {/* Initial risks form (only for NR to Proposal approve) */}
-              {isNewRequestToProposal && action === 'approve' && (
+              {/* Initial risks form (only for project creation approvals) */}
+              {isProjectCreationApproval && action === 'approve' && (
                 <InitialRiskForm
                   ref={riskFormRef}
                   risks={risks}

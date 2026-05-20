@@ -1,36 +1,28 @@
-package nl.witteveenbos.wbpp.dto.response;
+package nl.witteveenbos.wbpp.dto.request;
 
+import jakarta.validation.constraints.Size;
 import nl.witteveenbos.wbpp.domain.ComplexityRating;
 import nl.witteveenbos.wbpp.domain.Phase;
-import nl.witteveenbos.wbpp.domain.ProjectStatus;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-public record ProjectResponseDTO(
-
-        Long id,
-        Integer code,
+public record ProjectCreateRequestDTO(
 
         String name,
         String shortName,
+        @Size(max = 500)
         String description,
-
-        String clientName,
         Long clientId,
-
-        String leadName,
         Long leadUserId,
-
-        Phase phase,
-        ProjectStatus status,
-        boolean isComplex,
         String country,
-
-        BigDecimal budget,
-        BigDecimal budgetSpent,
+        Phase phase,
+        boolean isComplex,
         ComplexityRating complexityRating,
         String complexityDescription,
-        List<MemberDTO> members
+        BigDecimal budget,
+        BigDecimal budgetSpent,
+        List<Long> memberIds
+
 ) {
 }

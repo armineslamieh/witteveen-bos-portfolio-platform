@@ -53,23 +53,37 @@ export const ApprovalCard: React.FC<ApprovalCardProps> = ({
         </div>
       </div>
 
-      {/* Phase transition */}
+      {/* Phase / creation request */}
       <div className="flex items-center gap-3 mb-4 flex-wrap">
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-bold ${getPhaseColor(
-            approval.fromPhase
-          )}`}
-        >
-          {approval.fromPhase.replace('_', ' ')}
-        </span>
-        <span className="text-[#8390a3] text-sm font-semibold">to</span>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-bold ${getPhaseColor(
-            approval.toPhase
-          )}`}
-        >
-          {approval.toPhase.replace('_', ' ')}
-        </span>
+        {approval.fromPhase === 'NEW_REQUEST' && approval.toPhase === 'PROPOSAL' ? (
+          <>
+            <span className="rounded-full px-3 py-1 text-xs font-bold bg-blue-100 text-blue-800">
+              Project creation
+            </span>
+            <span className="text-[#8390a3] text-sm font-semibold">to</span>
+            <span className="rounded-full px-3 py-1 text-xs font-bold bg-purple-100 text-purple-800">
+              Proposal
+            </span>
+          </>
+        ) : (
+          <>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-bold ${getPhaseColor(
+                approval.fromPhase
+              )}`}
+            >
+              {approval.fromPhase.replace('_', ' ')}
+            </span>
+            <span className="text-[#8390a3] text-sm font-semibold">to</span>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-bold ${getPhaseColor(
+                approval.toPhase
+              )}`}
+            >
+              {approval.toPhase.replace('_', ' ')}
+            </span>
+          </>
+        )}
       </div>
 
       {/* Request info */}
