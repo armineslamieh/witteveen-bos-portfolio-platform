@@ -18,6 +18,6 @@ public record ProjectApprovedRequestDTO(
         boolean isComplex,
         ComplexityRating complexityRating,
         String complexityDescription,
-        List<Long> memberIds;
+        List<Long> memberIds
 ) {
 }

@@ -54,7 +54,21 @@ public class ProjectService {
         Project project = new Project();
         project.setName(projectCreateRequestDTO.name());
         project.setShortName(projectCreateRequestDTO.shortName());
+        project.setDescription(projectCreateRequestDTO.description());
+        project.setCountry(projectCreateRequestDTO.country());
+        project.setPhase(Phase.NEW_REQUEST);
+        project.setRequestStatus(RequestStatus.PENDING);
 
+        Client client = findClientById(projectCreateRequestDTO.clientId());
+        project.setClient(client);
+
+        User lead = findUserById(projectCreateRequestDTO.leadUserId());
+        project.setLead(lead);
+        project.addMember(lead, UserRole.PROJECT_LEADER);
+        Project saved = projectRepository.save(project);
+
+
+        return ProjectMapper.toDTO(saved);
     }
 
     public ProjectApprovedResponseDTO approveProject(Long projectId) {
@@ -72,7 +86,7 @@ public class ProjectService {
         return ProjectMapper.toDTO(saved);
     }
 
-    public List<ProjectApprovedResponseDTO>getPendingProjects(){
+    public List<ProjectApprovedResponseDTO> getPendingProjects() {
         return projectRepository.findByRequestStatus(RequestStatus.PENDING)
                 .stream().map(ProjectMapper::toDTO).toList();
     }
