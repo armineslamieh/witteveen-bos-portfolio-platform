@@ -9,10 +9,10 @@ import { useClientOptions, useProjectLeaderOptions } from "../hooks/useLookups";
 import { COUNTRY_OPTIONS } from '../constants/countries'
 import Select from 'react-select'
 import { getFlagSrc } from '../constants/flags'
+import type { Phase } from '../types/approval'
 
 function App() {
 
-    const [projectCode] = useState("AUTO")
     const [projectName, setProjectName] = useState("")
     const [projectShortName, setProjectShortName] = useState("")
     const [country, setCountry] = useState("")
@@ -59,6 +59,13 @@ function App() {
             clientId: Number(client),
             leadUserId: Number(internalContact),
             country,
+            phase: 'NEW_REQUEST' as Phase,
+            isComplex: false,
+            complexityRating: null,
+            complexityDescription: null,
+            budget: null,
+            budgetSpent: null,
+            memberIds: [],
         }
 
         try {
@@ -83,6 +90,8 @@ function App() {
     }
 
 
+    const displayedProjectCode = requestResponse?.code ? String(requestResponse.code) : "AUTO"
+
     return (
         <>
             <Header title={"New Request"}/>
@@ -92,11 +101,11 @@ function App() {
                 {requestSubmitted && (
                     <div className="rounded-md border border-[#e5e4e7] bg-[#f8fafb] p-4 text-sm text-[#0f172a]">
                         Your project request has been submitted and is pending department leader review.
-                        {requestResponse?.id ? <span className="ml-2 font-bold">Request #{requestResponse.id}</span> : null}
+                        {requestResponse?.code ? <span className="ml-2 font-bold">Project #{requestResponse.code}</span> : null}
                     </div>
                 )}
 
-                <ProjectCodeField code={projectCode} />
+                <ProjectCodeField code={displayedProjectCode} />
 
                 <FormInput label={"project name"} value={projectName} onChange={setProjectName}
                            placeholder={"Enter project name"}

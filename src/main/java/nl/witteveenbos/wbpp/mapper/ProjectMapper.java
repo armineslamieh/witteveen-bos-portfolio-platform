@@ -38,6 +38,7 @@ public class ProjectMapper {
         project.setShortName(dto.shortName());
         project.setDescription(dto.description());
         project.setPhase(dto.phase());
+        project.setComplex(dto.isComplex());
         if (dto.isComplex()) {
             project.setComplexityRating(dto.complexityRating());
             project.setComplexityDescription(dto.complexityDescription());
@@ -45,10 +46,6 @@ public class ProjectMapper {
         project.setCountry(dto.country());
         project.setBudget(dto.budget());
         project.setBudgetSpent(dto.budgetSpent() != null ? dto.budgetSpent() : BigDecimal.ZERO);
-        if (dto.isComplex()) {
-            project.setComplexityRating(dto.complexityRating());
-            project.setComplexityDescription(dto.complexityDescription());
-        }
 
         return project;
     }

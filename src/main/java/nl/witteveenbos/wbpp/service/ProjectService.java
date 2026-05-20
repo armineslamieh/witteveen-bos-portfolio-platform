@@ -50,10 +50,51 @@ public class ProjectService {
         this.phaseApprovalService = phaseApprovalService;
     }
 
+    @Transactional
     public ProjectApprovedResponseDTO createProjectRequest(ProjectCreateRequestDTO projectCreateRequestDTO) {
         Project project = new Project();
         project.setName(projectCreateRequestDTO.name());
         project.setShortName(projectCreateRequestDTO.shortName());
+        project.setDescription(projectCreateRequestDTO.description());
+        project.setPhase(projectCreateRequestDTO.phase() != null ? projectCreateRequestDTO.phase() : Phase.NEW_REQUEST);
+        project.setComplex(projectCreateRequestDTO.isComplex());
+        project.setCountry(projectCreateRequestDTO.country());
+        project.setBudget(projectCreateRequestDTO.budget());
+        project.setBudgetSpent(projectCreateRequestDTO.budgetSpent() != null ? projectCreateRequestDTO.budgetSpent() : BigDecimal.ZERO);
+        project.setRequestStatus(RequestStatus.PENDING);
+
+        if (projectCreateRequestDTO.isComplex()) {
+            project.setComplexityRating(projectCreateRequestDTO.complexityRating());
+            project.setComplexityDescription(projectCreateRequestDTO.complexityDescription());
+        }
+
+        if (projectCreateRequestDTO.clientId() != null) {
+            project.setClient(findClientById(projectCreateRequestDTO.clientId()));
+        }
+
+        User lead = null;
+        if (projectCreateRequestDTO.leadUserId() != null) {
+            lead = findUserById(projectCreateRequestDTO.leadUserId());
+            project.setLead(lead);
+            project.addMember(lead, UserRole.PROJECT_LEADER);
+        }
+
+        if (projectCreateRequestDTO.memberIds() != null && !projectCreateRequestDTO.memberIds().isEmpty()) {
+            for (Long userId : projectCreateRequestDTO.memberIds()) {
+                User user = findUserById(userId);
+                if (lead == null || !user.getId().equals(lead.getId())) {
+                    project.addMember(user, UserRole.TEAM_MEMBER);
+                }
+            }
+        }
+
+        Project saved = projectRepository.save(project);
+
+        if (lead != null) {
+            phaseApprovalService.requestApproval(saved.getId(), Phase.PROPOSAL, lead.getId());
+        }
+
+        return ProjectMapper.toDTO(saved);
 
     }
 

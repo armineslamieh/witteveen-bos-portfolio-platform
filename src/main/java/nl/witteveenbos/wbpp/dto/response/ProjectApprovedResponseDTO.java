@@ -24,11 +24,13 @@ public record ProjectApprovedResponseDTO(
 
         Phase phase,
         ProjectStatus status,
+        boolean isComplex,
         String country,
 
         BigDecimal budget,
         BigDecimal budgetSpent,
         ComplexityRating complexityRating,
+        String complexityDescription,
         List<MemberDTO> members
 ) {
 }

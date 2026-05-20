@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Size;
 import nl.witteveenbos.wbpp.domain.ComplexityRating;
 import nl.witteveenbos.wbpp.domain.Phase;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public record ProjectApprovedRequestDTO(
@@ -18,6 +19,8 @@ public record ProjectApprovedRequestDTO(
         boolean isComplex,
         ComplexityRating complexityRating,
         String complexityDescription,
-        List<Long> memberIds;
+        BigDecimal budget,
+        BigDecimal budgetSpent,
+        List<Long> memberIds
 ) {
 }
