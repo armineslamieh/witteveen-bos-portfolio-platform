@@ -18,6 +18,9 @@ function App() {
     const [country, setCountry] = useState("")
     const [internalContact, setInternalContact] = useState("")
     const [client, setClient] = useState("")
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [requestSubmitted, setRequestSubmitted] = useState(false)
+    const [requestResponse, setRequestResponse] = useState<any>(null)
 
     const {
         data: internalContacts = [],
@@ -42,9 +45,12 @@ function App() {
     }))
 
     const handleSubmit = async () => {
+        if (isSubmitting) return
         if (!projectName || !country || !internalContact || !client) {
             return
         }
+
+        setIsSubmitting(true)
 
         const formData = {
             name: projectName,
@@ -52,23 +58,28 @@ function App() {
             description: null,
             clientId: Number(client),
             leadUserId: Number(internalContact),
-            phase: "NEW_REQUEST",
             country,
         }
-        
+
         try {
-            const { data } = await apiClient.post("/api/projects", formData)
-            console.log("success", data)
+            // Post to the new initial-request endpoint. Backend will hold until risks/approval.
+            const { data } = await apiClient.post("/api/project-requests", formData)
+            console.log("request submitted", data)
+            setRequestSubmitted(true)
+            setRequestResponse(data)
+
+            // clear form for UX
+            setProjectName("")
+            setProjectShortName("")
+            setCountry("")
+            setInternalContact("")
+            setClient("")
 
         } catch (err) {
             console.log("error", err)
+        } finally {
+            setIsSubmitting(false)
         }
-
-        setProjectName("")
-        setProjectShortName("")
-        setCountry("")
-        setInternalContact("")
-        setClient("")
     }
 
 
@@ -77,6 +88,13 @@ function App() {
             <Header title={"New Request"}/>
 
             <div className="w-full max-w-2/3 bg-white rounded-2xl shadow-md p-10 mx-auto mt-10 mb-10 flex flex-col gap-5">
+
+                {requestSubmitted && (
+                    <div className="rounded-md border border-[#e5e4e7] bg-[#f8fafb] p-4 text-sm text-[#0f172a]">
+                        Your project request has been submitted and is pending department leader review.
+                        {requestResponse?.id ? <span className="ml-2 font-bold">Request #{requestResponse.id}</span> : null}
+                    </div>
+                )}
 
                 <ProjectCodeField code={projectCode} />
 
@@ -180,6 +198,8 @@ function App() {
                 <FormButtons
                     onCancel={() => console.log("cancelled")}
                     onSubmit={() => handleSubmit()}
+                    submitLabel={isSubmitting ? 'Submitting...' : requestSubmitted ? 'Submitted' : 'Submit Request'}
+                    cancelLabel={'Cancel'}
                 />
             </div>
         </>
