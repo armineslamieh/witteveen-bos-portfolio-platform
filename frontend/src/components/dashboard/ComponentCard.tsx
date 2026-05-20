@@ -11,7 +11,6 @@ export type ProjectCardProps = {
     complexity: ProjectComplexity;
     client: string;
     countryFlag: string;
-    countryEmoji?: string;
     country: string;
     lead: string;
     projectId?: string;
@@ -25,6 +24,13 @@ const phaseBadgeStyles: Record<ProjectPhase, string> = {
     Evaluation: "bg-[#f59e0b] text-white",
 };
 
+const compactCountryLabelMap: Record<string, string> = {
+    'United Kingdom': 'UK',
+    'United Arab Emirates': 'UAE',
+}
+
+const compactCountryLabel = (country: string) => compactCountryLabelMap[country] ?? country
+
 export default function ComponentCard({
                                           code,
                                           name,
@@ -32,7 +38,6 @@ export default function ComponentCard({
                                           complexity,
                                           client,
                                           countryFlag,
-                                          countryEmoji,
                                           country,
                                           lead,
                                           projectId,
@@ -89,14 +94,11 @@ export default function ComponentCard({
                         Country:
                     </span>
 
-                    <span className="font-medium text-[#08060d] flex items-center gap-2">
+                    <span className="font-medium text-[#08060d] flex min-w-0 items-center gap-2">
                         {countryFlag ? (
                             <img src={countryFlag} alt={country} className="h-4 w-6 object-cover" />
                         ) : null}
-                        {countryEmoji ? (
-                            <span className="text-sm">{countryEmoji}</span>
-                        ) : null}
-                        <span>{country}</span>
+                        <span className="min-w-0 truncate">{compactCountryLabel(country)}</span>
                     </span>
                 </div>
 

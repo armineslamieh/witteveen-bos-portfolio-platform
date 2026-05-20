@@ -25,7 +25,7 @@ seed_users AS (
 proj_renov AS (
     INSERT INTO projects (
         code, name, short_name, description,
-        is_complex, phase, project_status, country,
+        is_complex, phase, project_status, request_status, country,
         client_id, lead_user_id,
         budget, budget_spent
     )
@@ -37,6 +37,7 @@ proj_renov AS (
         FALSE,
         'EXECUTION',
         'ON_TRACK',
+        'APPROVED',
         'Netherlands',
         (SELECT id FROM seed_client),
         (SELECT id FROM seed_users WHERE username = 's.visser'),
@@ -48,7 +49,7 @@ proj_highway AS (
     INSERT INTO projects (
         code, name, short_name, description,
         complexity_description, complexity_rating,
-        is_complex, phase, project_status, country,
+        is_complex, phase, project_status, request_status, country,
         client_id, lead_user_id,
         budget, budget_spent
     )
@@ -62,6 +63,7 @@ proj_highway AS (
         TRUE,
         'PROPOSAL',
         'AT_RISK',
+        'APPROVED',
         'Netherlands',
         (SELECT id FROM seed_client),
         (SELECT id FROM seed_users WHERE username = 's.visser'),
@@ -279,7 +281,7 @@ WITH demo_client AS (
 demo_project AS (
     INSERT INTO projects (
         code, name, short_name, description,
-        is_complex, phase, project_status, country,
+        is_complex, phase, project_status, request_status, country,
         client_id, lead_user_id,
         budget, budget_spent
     )
@@ -291,8 +293,9 @@ demo_project AS (
         FALSE,
         'NEW_REQUEST',
         'ON_TRACK',
+        'PENDING',
         'Netherlands',
-        demo_client.id,
+        (SELECT id FROM demo_client),
         (SELECT id FROM users WHERE username = 's.visser'),
         180000.00,
         0
@@ -323,3 +326,58 @@ VALUES (
     'PENDING',
     'Please review risks and complexity before moving to proposal.'
 );
+
+-- ── Seed notifications (mirrors the wireframe) ─────────────────
+
+INSERT INTO notifications (recipient_id, actor_id, project_id, type, entity_type, entity_id, message, read, created_at)
+VALUES
+    -- TODAY
+    (
+        (SELECT id FROM users WHERE username = 's.visser'),
+        (SELECT id FROM users WHERE username = 'm.hassan'),
+        (SELECT id FROM projects WHERE code = 10002),
+        'MENTION', 'log', (SELECT id FROM update_logs WHERE content = 'Project kicked off. Floor plan draft started by Mohamed.' LIMIT 1),
+        'M. de Vries mentioned you in A16 Highway Infrastructure Expansion',
+        FALSE, NOW() - INTERVAL '2 hours'
+    ),
+    (
+        (SELECT id FROM users WHERE username = 's.visser'),
+        (SELECT id FROM users WHERE username = 's.visser'),
+        (SELECT id FROM projects WHERE code = 10001),
+        'TASK_ASSIGNED', 'milestone_task', (SELECT id FROM milestone_tasks WHERE title = 'Submit permit application' LIMIT 1),
+        'You were assigned the task "Submit permit application"',
+        FALSE, NOW() - INTERVAL '3 hours'
+    ),
+    (
+        (SELECT id FROM users WHERE username = 's.visser'),
+        NULL,
+        (SELECT id FROM projects WHERE code = 10001),
+        'TASK_OVERDUE', 'milestone_task', (SELECT id FROM milestone_tasks WHERE title = 'Draft environmental report' LIMIT 1),
+        'Task "Draft environmental report" is overdue',
+        FALSE, NOW() - INTERVAL '5 hours'
+    ),
+    (
+        (SELECT id FROM users WHERE username = 's.visser'),
+        (SELECT id FROM users WHERE username = 'm.hassan'),
+        (SELECT id FROM projects WHERE code = 10001),
+        'PHASE_CHANGED', 'project', (SELECT id FROM projects WHERE code = 10001),
+        'Office Renovation Den Haag advanced to Execution',
+        FALSE, NOW() - INTERVAL '6 hours'
+    ),
+    -- YESTERDAY
+    (
+        (SELECT id FROM users WHERE username = 's.visser'),
+        (SELECT id FROM users WHERE username = 'm.hassan'),
+        (SELECT id FROM projects WHERE code = 10001),
+        'LOG_ADDED', 'log', (SELECT id FROM update_logs WHERE content = 'Site survey completed. Report being drafted.' LIMIT 1),
+        'A. Jansen added a new entry to the log on Office Renovation Den Haag',
+        TRUE, NOW() - INTERVAL '1 day'
+    ),
+    (
+        (SELECT id FROM users WHERE username = 's.visser'),
+        (SELECT id FROM users WHERE username = 'm.hassan'),
+        (SELECT id FROM projects WHERE code = 10002),
+        'TASK_COMPLETED', 'milestone_task', (SELECT id FROM milestone_tasks WHERE title = 'Invite all 3 provincial leads' LIMIT 1),
+        'Task "Invite all 3 provincial leads" was completed',
+        TRUE, NOW() - INTERVAL '1 day'
+    );

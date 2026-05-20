@@ -6,7 +6,7 @@ import NewProjectPage from "../pages/NewProjectPage"
 import ProjectsPage from "../pages/ProjectsPage.tsx"
 import ProjectDetailPage from "../pages/ProjectDetailPage.tsx"
 import ApprovalsPage from "../pages/ApprovalsPage.tsx"
-import ProposalPage from "../pages/ProposalPage.tsx"
+import NotificationsPage from "../pages/NotificationsPage"
 import LoginPage from "../pages/LoginPage"
 import Sidebar from "../components/common/Sidebar"
 import { useAuthStore } from "../store/authStore"
@@ -62,7 +62,7 @@ const AppRoutes = () => {
                         <Route path="/" element={<ProjectsPage />} />
                         <Route path="/new-project" element={<NewProjectPage />} />
                         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
-                        <Route path="/projects/:projectId/proposal" element={<ProposalPage />} />
+                        <Route path="/notifications" element={<NotificationsPage />} />
                         <Route
                             path="/approvals"
                             element={

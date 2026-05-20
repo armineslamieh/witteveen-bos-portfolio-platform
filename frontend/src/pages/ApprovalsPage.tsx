@@ -48,7 +48,7 @@ const ApprovalsPage: React.FC = () => {
             Approvals
           </p>
           <h1 className="mt-2 text-3xl font-semibold text-[#1f2933]">
-            Review and manage phase transition requests
+            Review and manage project creation requests
           </h1>
           <p className="mt-2 text-[#3B4A57]">
             Click a card to open the review panel, then approve or reject from inside the modal.
@@ -105,7 +105,7 @@ const ApprovalsPage: React.FC = () => {
                   No pending approvals
                 </p>
                 <p className="mt-2 text-sm text-[#8390a3]">
-                  All phase transition requests have been reviewed.
+                  All project creation requests have been reviewed.
                 </p>
               </div>
             ) : (

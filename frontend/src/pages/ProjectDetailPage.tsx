@@ -10,6 +10,7 @@ import { useApprovalHistory, useRequestApproval } from '../hooks/useApprovals';
 import { ApprovalStatusBanner } from '../components/approvals/ApprovalStatusBanner';
 import { ApprovalHistoryList } from '../components/approvals/ApprovalHistoryList';
 import ProjectPhaseWorkspace from '../components/projects/ProjectPhaseWorkspace';
+import NewProjectWorkspace from '../components/projects/NewProjectWorkspace';
 import { useAuthStore } from '../store/authStore';
 
 const ProjectDetailPage: React.FC = () => {
@@ -19,7 +20,12 @@ const ProjectDetailPage: React.FC = () => {
   const id = projectId ? parseInt(projectId, 10) : 0;
 
   const { data: project, isLoading, error } = useProject(id);
-  const { data: approvalHistory = [] } = useApprovalHistory(id);
+  const canViewApprovalHistory =
+    user?.role === 'PROJECT_LEADER' ||
+    user?.role === 'PROJECT_MANAGER' ||
+    user?.role === 'DEPARTMENT_LEADER';
+
+  const { data: approvalHistory = [] } = useApprovalHistory(id, canViewApprovalHistory);
   const requestApprovalMutation = useRequestApproval();
   const [isRequesting, setIsRequesting] = useState(false);
 
@@ -74,8 +80,7 @@ const ProjectDetailPage: React.FC = () => {
   const handleRequestApproval = () => {
     if (!isRequesting && isProjectLeader) {
       setIsRequesting(true);
-      // In a real implementation, you would show a modal to select the next phase
-      // For now, assume advancing to the next phase
+      // Request the next phase from the current project state.
       const phaseSequence = ['NEW_REQUEST', 'PROPOSAL', 'EXECUTION', 'EVALUATION', 'DONE'];
       const currentPhaseIndex = phaseSequence.indexOf(project.phase);
       const nextPhase = phaseSequence[currentPhaseIndex + 1];
@@ -167,6 +172,16 @@ const ProjectDetailPage: React.FC = () => {
               phase={project.phase}
               projectStatus={project.status}
               members={project.members}
+            />
+          </div>
+        )}
+
+        {project.phase === 'NEW_REQUEST' && (
+          <div className="mb-6">
+            <NewProjectWorkspace
+              project={project}
+              isProjectLeader={isProjectLeader}
+              onRequestProposal={handleRequestApproval}
             />
           </div>
         )}
