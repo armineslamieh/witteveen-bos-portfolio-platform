@@ -2,17 +2,17 @@ package nl.witteveenbos.wbpp.mapper;
 
 import nl.witteveenbos.wbpp.domain.Project;
 import nl.witteveenbos.wbpp.domain.ProjectMember;
-import nl.witteveenbos.wbpp.dto.request.ProjectRequestDTO;
+import nl.witteveenbos.wbpp.dto.request.ProjectApprovedRequestDTO;
 import nl.witteveenbos.wbpp.dto.response.MemberDTO;
-import nl.witteveenbos.wbpp.dto.response.ProjectResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.ProjectApprovedResponseDTO;
 
 import java.math.BigDecimal;
 import java.util.stream.Collectors;
 
 public class ProjectMapper {
 
-    public static ProjectResponseDTO toDTO(Project project) {
-        return new ProjectResponseDTO(
+    public static ProjectApprovedResponseDTO toDTO(Project project) {
+        return new ProjectApprovedResponseDTO(
                 project.getId(), project.getCode(), project.getName(),
                 project.getShortName(), project.getDescription(),
                 project.getClient() != null ? project.getClient().getName() : null,
@@ -32,7 +32,7 @@ public class ProjectMapper {
         );
     }
 
-    public static Project toEntity(ProjectRequestDTO dto) {
+    public static Project toEntity(ProjectApprovedRequestDTO dto) {
         Project project = new Project();
         project.setName(dto.name());
         project.setShortName(dto.shortName());

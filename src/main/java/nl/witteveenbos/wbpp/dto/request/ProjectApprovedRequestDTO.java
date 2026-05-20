@@ -1,13 +1,9 @@
 package nl.witteveenbos.wbpp.dto.request;
 
 import jakarta.validation.constraints.Size;
-import nl.witteveenbos.wbpp.domain.ComplexityRating;
 import nl.witteveenbos.wbpp.domain.Phase;
 
-import java.math.BigDecimal;
-import java.util.List;
-
-public record ProjectRequestDTO(
+public record ProjectApprovedRequestDTO(
         String name,
         String shortName,
         @Size(max = 500)
@@ -15,6 +11,6 @@ public record ProjectRequestDTO(
         Long clientId,
         Long leadUserId,
         String country,
-        String phase,
+        Phase phase,
 ) {
 }

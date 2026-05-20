@@ -7,7 +7,7 @@ import nl.witteveenbos.wbpp.domain.ProjectStatus;
 import java.math.BigDecimal;
 import java.util.List;
 
-public record ProjectResponseDTO(
+public record ProjectApprovedResponseDTO(
 
         Long id,
         Integer code,
@@ -24,13 +24,11 @@ public record ProjectResponseDTO(
 
         Phase phase,
         ProjectStatus status,
-        boolean isComplex,
         String country,
 
         BigDecimal budget,
         BigDecimal budgetSpent,
         ComplexityRating complexityRating,
-        String complexityDescription,
         List<MemberDTO> members
 ) {
 }

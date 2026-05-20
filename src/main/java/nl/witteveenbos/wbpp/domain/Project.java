@@ -97,6 +97,10 @@ public class Project {
     @JoinColumn(name = "closed_by_id")
     private User closedBy;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "request_status", nullable = false)
+    private RequestStatus requestStatus = RequestStatus.PENDING;
+
 
     // ── Auto-generation ────────────────────────────────────
 

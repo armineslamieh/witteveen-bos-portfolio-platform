@@ -63,7 +63,7 @@ function App() {
 
         try {
             // Post to the new initial-request endpoint. Backend will hold until risks/approval.
-            const { data } = await apiClient.post("/api/project-requests", formData)
+            const { data } = await apiClient.post("/api/projects/request", formData)
             console.log("request submitted", data)
             setRequestSubmitted(true)
             setRequestResponse(data)
