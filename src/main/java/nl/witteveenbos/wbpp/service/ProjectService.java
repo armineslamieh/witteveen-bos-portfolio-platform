@@ -37,17 +37,15 @@ public class ProjectService {
     private final MilestoneRepository milestoneRepository;
     private final MilestoneTaskRepository milestoneTaskRepository;
     private final NotificationService notificationService;
-    private final PhaseApprovalService phaseApprovalService;
 
 
-    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, MilestoneRepository milestoneRepository, MilestoneTaskRepository milestoneTaskRepository, NotificationService notificationService, PhaseApprovalService phaseApprovalService) {
+    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, MilestoneRepository milestoneRepository, MilestoneTaskRepository milestoneTaskRepository, NotificationService notificationService) {
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.clientRepository = clientRepository;
         this.milestoneRepository = milestoneRepository;
         this.milestoneTaskRepository = milestoneTaskRepository;
         this.notificationService = notificationService;
-        this.phaseApprovalService = phaseApprovalService;
     }
 
     @Transactional
@@ -56,7 +54,7 @@ public class ProjectService {
         project.setName(projectCreateRequestDTO.name());
         project.setShortName(projectCreateRequestDTO.shortName());
         project.setDescription(projectCreateRequestDTO.description());
-        project.setPhase(projectCreateRequestDTO.phase());
+        project.setPhase(Phase.NEW_REQUEST);
         project.setComplex(projectCreateRequestDTO.isComplex());
         if (projectCreateRequestDTO.isComplex()) {
             project.setComplexityRating(projectCreateRequestDTO.complexityRating());
@@ -84,12 +82,7 @@ public class ProjectService {
 
         project.setRequestStatus(RequestStatus.PENDING);
 
-        Project saved = projectRepository.save(project);
-
-        // Request approval for department leader to approve the proposal
-        phaseApprovalService.requestApproval(saved.getId(), Phase.PROPOSAL, lead.getId());
-
-        return ProjectMapper.toDTO(saved);
+        return ProjectMapper.toDTO(projectRepository.save(project));
     }
 
     public ProjectApprovedResponseDTO approveProject(Long projectId) {
@@ -325,34 +318,6 @@ public class ProjectService {
 
 
     }
-
-    /**
-     * Request a phase transition for approval by the DEPARTMENT_LEADER.
-     * Does NOT immediately advance the phase.
-     * Returns the pending approval request details.
-     * <p>
-     * The actual phase advance happens when the DEPARTMENT_LEADER approves the request.
-     */
-    public Object advancePhaseOfProject(Long projectId, Long requestedByUserId) {
-        Project project = findProjectById(projectId);
-        Phase nextPhase = project.getPhase().next();
-
-        // Request an approval; returns ApprovalResponseDTO
-        return phaseApprovalService.requestApproval(projectId, nextPhase, requestedByUserId);
-    }
-
-    /**
-     * Internal method: directly advance the project phase without approval gate.
-     * Called ONLY by PhaseApprovalService when an approval is confirmed.
-     * <p>
-     * Package-level visibility ensures it's not called externally.
-     */
-    static void advancePhaseInternal(Project project) {
-        if (project != null) {
-            project.advancePhase();
-        }
-    }
-
 
     public ProjectApprovedResponseDTO updateBudgetOfProject(Long id, BigDecimal spent) {
         Project project = findProjectById(id);

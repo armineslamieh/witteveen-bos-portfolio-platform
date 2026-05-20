@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FormInput from "../components/common/FormInput.tsx";
 import FormSelect from "../components/common/FormSelect.tsx";
-import ProjectCodeField from "../components/phase-1/ProjectCodeField.tsx";
 import FormButtons from "../components/common/FormButtons"
 import Header from "../components/dashboard/Header.tsx";
 import { client as apiClient } from "../api/client";
@@ -9,9 +9,9 @@ import { useClientOptions, useProjectLeaderOptions } from "../hooks/useLookups";
 import { COUNTRY_OPTIONS } from '../constants/countries'
 import Select from 'react-select'
 import { getFlagSrc } from '../constants/flags'
-import type { Phase } from '../types/approval'
 
 function App() {
+    const navigate = useNavigate()
 
     const [projectName, setProjectName] = useState("")
     const [projectShortName, setProjectShortName] = useState("")
@@ -19,8 +19,6 @@ function App() {
     const [internalContact, setInternalContact] = useState("")
     const [client, setClient] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [requestSubmitted, setRequestSubmitted] = useState(false)
-    const [requestResponse, setRequestResponse] = useState<any>(null)
 
     const {
         data: internalContacts = [],
@@ -59,7 +57,6 @@ function App() {
             clientId: Number(client),
             leadUserId: Number(internalContact),
             country,
-            phase: 'NEW_REQUEST' as Phase,
             isComplex: false,
             complexityRating: null,
             complexityDescription: null,
@@ -69,18 +66,9 @@ function App() {
         }
 
         try {
-            // Post to the new initial-request endpoint. Backend will hold until risks/approval.
             const { data } = await apiClient.post("/api/projects/request", formData)
             console.log("request submitted", data)
-            setRequestSubmitted(true)
-            setRequestResponse(data)
-
-            // clear form for UX
-            setProjectName("")
-            setProjectShortName("")
-            setCountry("")
-            setInternalContact("")
-            setClient("")
+            navigate(`/projects/${data.id}`)
 
         } catch (err) {
             console.log("error", err)
@@ -89,23 +77,11 @@ function App() {
         }
     }
 
-
-    const displayedProjectCode = requestResponse?.code ? String(requestResponse.code) : "AUTO"
-
     return (
         <>
             <Header title={"New Request"}/>
 
             <div className="w-full max-w-2/3 bg-white rounded-2xl shadow-md p-10 mx-auto mt-10 mb-10 flex flex-col gap-5">
-
-                {requestSubmitted && (
-                    <div className="rounded-md border border-[#e5e4e7] bg-[#f8fafb] p-4 text-sm text-[#0f172a]">
-                        Your project request has been submitted and is pending department leader review.
-                        {requestResponse?.code ? <span className="ml-2 font-bold">Project #{requestResponse.code}</span> : null}
-                    </div>
-                )}
-
-                <ProjectCodeField code={displayedProjectCode} />
 
                 <FormInput label={"project name"} value={projectName} onChange={setProjectName}
                            placeholder={"Enter project name"}
@@ -207,7 +183,7 @@ function App() {
                 <FormButtons
                     onCancel={() => console.log("cancelled")}
                     onSubmit={() => handleSubmit()}
-                    submitLabel={isSubmitting ? 'Submitting...' : requestSubmitted ? 'Submitted' : 'Submit Request'}
+                    submitLabel={isSubmitting ? 'Submitting...' : 'Submit Request'}
                     cancelLabel={'Cancel'}
                 />
             </div>
