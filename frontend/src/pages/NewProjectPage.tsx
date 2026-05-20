@@ -1,10 +1,7 @@
 import { useState } from "react";
-import ProjectTypeCard from "../components/phase-1/ProjectTypeCard";
 import FormInput from "../components/common/FormInput.tsx";
 import FormSelect from "../components/common/FormSelect.tsx";
 import ProjectCodeField from "../components/phase-1/ProjectCodeField.tsx";
-import FormTextarea from "../components/common/FormTextarea.tsx";
-import ComplexityRating from "../components/phase-1/ComplexityRating.tsx";
 import FormButtons from "../components/common/FormButtons"
 import Header from "../components/dashboard/Header.tsx";
 import { client as apiClient } from "../api/client";
@@ -16,14 +13,11 @@ import { getFlagSrc } from '../constants/flags'
 function App() {
 
     const [projectCode] = useState("AUTO")
-    const [projectType, setProjectType] = useState("non-complex")
     const [projectName, setProjectName] = useState("")
     const [projectShortName, setProjectShortName] = useState("")
     const [country, setCountry] = useState("")
     const [internalContact, setInternalContact] = useState("")
     const [client, setClient] = useState("")
-    const [complexityDescription, setComplexityDescription] = useState("")
-    const [complexity, setComplexity] = useState("")
 
     const {
         data: internalContacts = [],
@@ -47,13 +41,6 @@ function App() {
         value: String(client.id),
     }))
 
-    const complexityToEnum: Record<string, "LOW" | "MEDIUM" | "HIGH" | "VERY_HIGH"> = {
-        Low: "LOW",
-        Medium: "MEDIUM",
-        High: "HIGH",
-        "Very High": "VERY_HIGH",
-    }
-
     const handleSubmit = async () => {
         if (!projectName || !country || !internalContact || !client) {
             return
@@ -68,7 +55,7 @@ function App() {
             phase: "NEW_REQUEST",
             country,
         }
-
+        
         try {
             const { data } = await apiClient.post("/api/projects", formData)
             console.log("success", data)
@@ -82,9 +69,6 @@ function App() {
         setCountry("")
         setInternalContact("")
         setClient("")
-        setProjectType("non-complex")
-        setComplexityDescription("")
-        setComplexity("")
     }
 
 
@@ -192,27 +176,6 @@ function App() {
                                 ? "Could not load clients from backend."
                                 : "No clients available."}
                     </p>
-                )}
-
-                <ProjectTypeCard
-                    selected={projectType}
-                    onChange={setProjectType}
-                />
-
-                {projectType === "complex" && (
-                    <div className="flex flex-col gap-5">
-                        <FormTextarea
-                            label="Why this project is complex?"
-                            value={complexityDescription}
-                            onChange={setComplexityDescription}
-                            placeholder="Explain why..."
-                            required
-                        />
-                        <ComplexityRating
-                            selected={complexity}
-                            onChange={setComplexity}
-                        />
-                    </div>
                 )}
                 <FormButtons
                     onCancel={() => console.log("cancelled")}
