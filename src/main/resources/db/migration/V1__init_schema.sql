@@ -48,7 +48,8 @@ CREATE TABLE projects
     lead_user_id           BIGINT              REFERENCES users (id),
     closed_by_id           BIGINT              REFERENCES users (id),
     budget                 NUMERIC(14, 2),
-    budget_spent           NUMERIC(14, 2)      NOT NULL DEFAULT 0
+    budget_spent           NUMERIC(14, 2)      NOT NULL DEFAULT 0,
+    request_status         request_status_type NOT NULL DEFAULT 'PENDING'
 );
 
 -- ------------------------------------------------------------

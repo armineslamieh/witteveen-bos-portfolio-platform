@@ -25,7 +25,7 @@ seed_users AS (
 proj_renov AS (
     INSERT INTO projects (
         code, name, short_name, description,
-        is_complex, phase, project_status, country,
+        is_complex, phase, project_status, request_status, country,
         client_id, lead_user_id,
         budget, budget_spent
     )
@@ -37,6 +37,7 @@ proj_renov AS (
         FALSE,
         'EXECUTION',
         'ON_TRACK',
+        'APPROVED',
         'Netherlands',
         (SELECT id FROM seed_client),
         (SELECT id FROM seed_users WHERE username = 's.visser'),
@@ -48,7 +49,7 @@ proj_highway AS (
     INSERT INTO projects (
         code, name, short_name, description,
         complexity_description, complexity_rating,
-        is_complex, phase, project_status, country,
+        is_complex, phase, project_status, request_status, country,
         client_id, lead_user_id,
         budget, budget_spent
     )
@@ -62,6 +63,7 @@ proj_highway AS (
         TRUE,
         'PROPOSAL',
         'AT_RISK',
+        'APPROVED',
         'Netherlands',
         (SELECT id FROM seed_client),
         (SELECT id FROM seed_users WHERE username = 's.visser'),
@@ -279,7 +281,7 @@ WITH demo_client AS (
 demo_project AS (
     INSERT INTO projects (
         code, name, short_name, description,
-        is_complex, phase, project_status, country,
+        is_complex, phase, project_status, request_status, country,
         client_id, lead_user_id,
         budget, budget_spent
     )
@@ -291,8 +293,9 @@ demo_project AS (
         FALSE,
         'NEW_REQUEST',
         'ON_TRACK',
+        'PENDING',
         'Netherlands',
-        demo_client.id,
+        (SELECT id FROM demo_client),
         (SELECT id FROM users WHERE username = 's.visser'),
         180000.00,
         0

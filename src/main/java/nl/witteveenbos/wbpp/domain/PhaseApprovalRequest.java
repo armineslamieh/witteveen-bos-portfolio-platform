@@ -6,8 +6,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
 
 import java.time.LocalDateTime;
+
+import org.hibernate.type.SqlTypes;
 
 /**
  * Represents a request to transition a project from one phase to the next.
@@ -38,12 +41,14 @@ public class PhaseApprovalRequest {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "from_phase", nullable = false, length = 20)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "from_phase", nullable = false, columnDefinition = "phase_type", length = 20)
     private Phase fromPhase;
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "to_phase", nullable = false, length = 20)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "to_phase", nullable = false, columnDefinition = "phase_type", length = 20)
     private Phase toPhase;
 
     @NotNull

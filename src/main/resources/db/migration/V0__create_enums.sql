@@ -53,3 +53,9 @@ CREATE TYPE project_status_type AS ENUM (
     'AT_RISK',
     'DELAYED'
 );
+
+CREATE TYPE request_status_type AS ENUM (
+    'PENDING',
+    'APPROVED',
+    'REJECTED'
+);

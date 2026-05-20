@@ -1,10 +1,7 @@
 import { useState } from "react";
-import ProjectTypeCard from "../components/phase-1/ProjectTypeCard";
+import { useNavigate } from "react-router-dom";
 import FormInput from "../components/common/FormInput.tsx";
 import FormSelect from "../components/common/FormSelect.tsx";
-import ProjectCodeField from "../components/phase-1/ProjectCodeField.tsx";
-import FormTextarea from "../components/common/FormTextarea.tsx";
-import ComplexityRating from "../components/phase-1/ComplexityRating.tsx";
 import FormButtons from "../components/common/FormButtons"
 import Header from "../components/dashboard/Header.tsx";
 import { client as apiClient } from "../api/client";
@@ -14,16 +11,14 @@ import Select from 'react-select'
 import { getFlagSrc } from '../constants/flags'
 
 function App() {
+    const navigate = useNavigate()
 
-    const [projectCode] = useState("AUTO")
-    const [projectType, setProjectType] = useState("non-complex")
     const [projectName, setProjectName] = useState("")
     const [projectShortName, setProjectShortName] = useState("")
     const [country, setCountry] = useState("")
     const [internalContact, setInternalContact] = useState("")
     const [client, setClient] = useState("")
-    const [complexityDescription, setComplexityDescription] = useState("")
-    const [complexity, setComplexity] = useState("")
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
     const {
         data: internalContacts = [],
@@ -47,17 +42,13 @@ function App() {
         value: String(client.id),
     }))
 
-    const complexityToEnum: Record<string, "LOW" | "MEDIUM" | "HIGH" | "VERY_HIGH"> = {
-        Low: "LOW",
-        Medium: "MEDIUM",
-        High: "HIGH",
-        "Very High": "VERY_HIGH",
-    }
-
     const handleSubmit = async () => {
+        if (isSubmitting) return
         if (!projectName || !country || !internalContact || !client) {
             return
         }
+
+        setIsSubmitting(true)
 
         const formData = {
             name: projectName,
@@ -65,42 +56,32 @@ function App() {
             description: null,
             clientId: Number(client),
             leadUserId: Number(internalContact),
-            phase: "NEW_REQUEST",
-            isComplex: projectType === "complex",
             country,
+            isComplex: false,
+            complexityRating: null,
+            complexityDescription: null,
             budget: null,
             budgetSpent: null,
-            complexityRating: projectType === "complex" && complexity ? complexityToEnum[complexity] : null,
-            complexityDescription: projectType === "complex" ? complexityDescription : null,
             memberIds: [],
         }
 
         try {
-            const { data } = await apiClient.post("/api/projects", formData)
-            console.log("success", data)
+            const { data } = await apiClient.post("/api/projects/request", formData)
+            console.log("request submitted", data)
+            navigate(`/projects/${data.id}`)
 
         } catch (err) {
             console.log("error", err)
+        } finally {
+            setIsSubmitting(false)
         }
-
-        setProjectName("")
-        setProjectShortName("")
-        setCountry("")
-        setInternalContact("")
-        setClient("")
-        setProjectType("non-complex")
-        setComplexityDescription("")
-        setComplexity("")
     }
-
 
     return (
         <>
             <Header title={"New Request"}/>
 
             <div className="w-full max-w-2/3 bg-white rounded-2xl shadow-md p-10 mx-auto mt-10 mb-10 flex flex-col gap-5">
-
-                <ProjectCodeField code={projectCode} />
 
                 <FormInput label={"project name"} value={projectName} onChange={setProjectName}
                            placeholder={"Enter project name"}
@@ -199,30 +180,11 @@ function App() {
                                 : "No clients available."}
                     </p>
                 )}
-
-                <ProjectTypeCard
-                    selected={projectType}
-                    onChange={setProjectType}
-                />
-
-                {projectType === "complex" && (
-                    <div className="flex flex-col gap-5">
-                        <FormTextarea
-                            label="Why this project is complex?"
-                            value={complexityDescription}
-                            onChange={setComplexityDescription}
-                            placeholder="Explain why..."
-                            required
-                        />
-                        <ComplexityRating
-                            selected={complexity}
-                            onChange={setComplexity}
-                        />
-                    </div>
-                )}
                 <FormButtons
                     onCancel={() => console.log("cancelled")}
                     onSubmit={() => handleSubmit()}
+                    submitLabel={isSubmitting ? 'Submitting...' : 'Submit Request'}
+                    cancelLabel={'Cancel'}
                 />
             </div>
         </>

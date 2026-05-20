@@ -39,11 +39,12 @@ export const usePendingApprovals = (enabled = true) => {
 /**
  * Fetch approval history for a specific project
  */
-export const useApprovalHistory = (projectId: number) => {
+export const useApprovalHistory = (projectId: number, enabled = true) => {
   return useQuery({
     queryKey: ['approvals', 'history', projectId],
     queryFn: () => getProjectApprovalHistory(projectId),
     staleTime: 60 * 1000, // 1 minute
+    enabled,
   });
 };
 
