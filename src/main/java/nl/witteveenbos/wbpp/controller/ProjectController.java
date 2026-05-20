@@ -25,7 +25,7 @@ import java.util.List;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/projects")
+@RequestMapping("/api/project")
 public class ProjectController {
 
     private final ProjectService projectService;
@@ -103,4 +103,11 @@ public class ProjectController {
             @Valid @RequestBody MilestoneTaskRequestDTO taskRequestDTO) {
         return projectService.updateMilestoneTask(projectId, milestoneId, taskId, taskRequestDTO);
     }
+    @GetMapping("/{projectId}/phase")
+    public Map<String, String> getProjectPhase(@PathVariable Long projectId) {
+            ProjectResponseDTO project = projectService.getProjectById(projectId);
+            Map<String, String> response = new HashMap<>();
+            response.put("phase", project.getPhase().name()); // e.g., "PROPOSAL"
+        return response;
+    } 
 }
