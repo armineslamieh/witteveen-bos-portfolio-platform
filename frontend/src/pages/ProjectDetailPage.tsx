@@ -19,7 +19,12 @@ const ProjectDetailPage: React.FC = () => {
   const id = projectId ? parseInt(projectId, 10) : 0;
 
   const { data: project, isLoading, error } = useProject(id);
-  const { data: approvalHistory = [] } = useApprovalHistory(id);
+  const canViewApprovalHistory =
+    user?.role === 'PROJECT_LEADER' ||
+    user?.role === 'PROJECT_MANAGER' ||
+    user?.role === 'DEPARTMENT_LEADER';
+
+  const { data: approvalHistory = [] } = useApprovalHistory(id, canViewApprovalHistory);
   const requestApprovalMutation = useRequestApproval();
   const [isRequesting, setIsRequesting] = useState(false);
 
