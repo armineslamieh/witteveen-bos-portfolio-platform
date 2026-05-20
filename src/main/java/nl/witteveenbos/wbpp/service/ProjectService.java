@@ -56,46 +56,40 @@ public class ProjectService {
         project.setName(projectCreateRequestDTO.name());
         project.setShortName(projectCreateRequestDTO.shortName());
         project.setDescription(projectCreateRequestDTO.description());
-        project.setPhase(projectCreateRequestDTO.phase() != null ? projectCreateRequestDTO.phase() : Phase.NEW_REQUEST);
+        project.setPhase(projectCreateRequestDTO.phase());
         project.setComplex(projectCreateRequestDTO.isComplex());
-        project.setCountry(projectCreateRequestDTO.country());
-        project.setBudget(projectCreateRequestDTO.budget());
-        project.setBudgetSpent(projectCreateRequestDTO.budgetSpent() != null ? projectCreateRequestDTO.budgetSpent() : BigDecimal.ZERO);
-        project.setRequestStatus(RequestStatus.PENDING);
-
         if (projectCreateRequestDTO.isComplex()) {
             project.setComplexityRating(projectCreateRequestDTO.complexityRating());
             project.setComplexityDescription(projectCreateRequestDTO.complexityDescription());
         }
+        project.setCountry(projectCreateRequestDTO.country());
+        project.setBudget(projectCreateRequestDTO.budget());
+        project.setBudgetSpent(projectCreateRequestDTO.budgetSpent() != null ? projectCreateRequestDTO.budgetSpent() : BigDecimal.ZERO);
 
-        if (projectCreateRequestDTO.clientId() != null) {
-            project.setClient(findClientById(projectCreateRequestDTO.clientId()));
-        }
+        Client client = findClientById(projectCreateRequestDTO.clientId());
+        project.setClient(client);
 
-        User lead = null;
-        if (projectCreateRequestDTO.leadUserId() != null) {
-            lead = findUserById(projectCreateRequestDTO.leadUserId());
-            project.setLead(lead);
-            project.addMember(lead, UserRole.PROJECT_LEADER);
-        }
+        User lead = findUserById(projectCreateRequestDTO.leadUserId());
+        project.setLead(lead);
+        project.addMember(lead, UserRole.PROJECT_LEADER);
 
         if (projectCreateRequestDTO.memberIds() != null && !projectCreateRequestDTO.memberIds().isEmpty()) {
             for (Long userId : projectCreateRequestDTO.memberIds()) {
                 User user = findUserById(userId);
-                if (lead == null || !user.getId().equals(lead.getId())) {
+                if (!user.getId().equals(lead.getId())) {
                     project.addMember(user, UserRole.TEAM_MEMBER);
                 }
             }
         }
 
+        project.setRequestStatus(RequestStatus.PENDING);
+
         Project saved = projectRepository.save(project);
 
-        if (lead != null) {
-            phaseApprovalService.requestApproval(saved.getId(), Phase.PROPOSAL, lead.getId());
-        }
+        // Request approval for department leader to approve the proposal
+        phaseApprovalService.requestApproval(saved.getId(), Phase.PROPOSAL, lead.getId());
 
         return ProjectMapper.toDTO(saved);
-
     }
 
     public ProjectApprovedResponseDTO approveProject(Long projectId) {
@@ -113,7 +107,7 @@ public class ProjectService {
         return ProjectMapper.toDTO(saved);
     }
 
-    public List<ProjectApprovedResponseDTO>getPendingProjects(){
+    public List<ProjectApprovedResponseDTO> getPendingProjects() {
         return projectRepository.findByRequestStatus(RequestStatus.PENDING)
                 .stream().map(ProjectMapper::toDTO).toList();
     }
