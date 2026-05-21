@@ -21,8 +21,9 @@ type DashboardProject = {
     complexity: 'Complex' | 'Non-complex'
 }
 
+// Do not include NEW_REQUEST projects on the dashboard
 const phaseDisplayMap: Record<string, DashboardProject['phase'] | null> = {
-    NEW_REQUEST: 'New',
+    NEW_REQUEST: null,
     PROPOSAL: 'Proposal',
     EXECUTION: 'Execution',
     EVALUATION: 'Evaluation',
@@ -138,8 +139,6 @@ export default function ProjectsPage() {
                 ) : !isLoading && !error ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {filteredProjects.map((project) => {
-                            const countryMeta = COUNTRY_OPTIONS.find(c => c.value === project.country)
-                            const isoCode = countryMeta?.iso || ''
                             return (
                                 <ComponentCard
                                     key={project.code}
@@ -149,10 +148,8 @@ export default function ProjectsPage() {
                                     complexity={project.complexity}
                                     client={project.clientName}
                                     countryFlag={getFlagSrc(project.country)}
-                                    countryEmoji={isoCode}
                                     country={project.country}
                                     lead={project.projectLead}
-                                    projectId={String(project.id)}
                                 />
                             )
                         })}

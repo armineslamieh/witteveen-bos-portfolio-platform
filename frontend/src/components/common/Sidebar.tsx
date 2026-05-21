@@ -53,6 +53,8 @@ export default function Sidebar() {
         >
             <button
                 onClick={() => navigate("/")}
+                                title="Projects"
+                                aria-label="Projects"
                 className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all
           ${isActive("/") ? "bg-white/20 ring-1 ring-white/25" : "hover:bg-white/10"}`}
             >
@@ -64,6 +66,8 @@ export default function Sidebar() {
 
             <button
                 onClick={() => navigate("/new-project")}
+                                title="New Project"
+                                aria-label="New Project"
                 className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all
           ${isActive("/new-project") ? "bg-white/20 ring-1 ring-white/25" : "hover:bg-white/10"}`}
             >
@@ -76,6 +80,8 @@ export default function Sidebar() {
             {isDepartmentLeader && (
                 <button
                     onClick={() => navigate("/approvals")}
+                                        title="Approvals"
+                                        aria-label="Approvals"
                     className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition-all
               ${isActive("/approvals") ? "bg-white/20 ring-1 ring-white/25" : "hover:bg-white/10"}`}
                 >

@@ -39,6 +39,7 @@ export interface ApprovalRequest {
 export interface ApprovePayload {
   comment?: string;
   initialRisks?: RiskInput[];
+  complexityDescription?: string;
 }
 
 /**

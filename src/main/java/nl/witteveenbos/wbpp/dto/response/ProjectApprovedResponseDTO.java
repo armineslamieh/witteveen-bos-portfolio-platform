@@ -7,7 +7,7 @@ import nl.witteveenbos.wbpp.domain.ProjectStatus;
 import java.math.BigDecimal;
 import java.util.List;
 
-public record ProjectResponseDTO(
+public record ProjectApprovedResponseDTO(
 
         Long id,
         Integer code,
@@ -18,6 +18,8 @@ public record ProjectResponseDTO(
 
         String clientName,
         Long clientId,
+        String clientEmail,
+        String clientPhone,
 
         String leadName,
         Long leadUserId,

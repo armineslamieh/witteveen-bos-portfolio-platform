@@ -66,19 +66,20 @@ public class PhaseApprovalController {
     @PostMapping("/api/approvals/{approvalId}/approve")
     @PreAuthorize("hasRole('DEPARTMENT_LEADER')")
     @ResponseStatus(HttpStatus.OK)
-    public ApprovalResponseDTO approveTransition(
+        public ApprovalResponseDTO approveTransition(
             @PathVariable Long approvalId,
             @RequestBody ApprovalReviewDTO reviewDTO) {
 
         Long reviewedByUserId = getCurrentUserId();
 
         return phaseApprovalService.approveTransition(
-                approvalId,
-                reviewedByUserId,
-                reviewDTO.comment(),
-                reviewDTO.initialRisks()
+            approvalId,
+            reviewedByUserId,
+            reviewDTO.comment(),
+            reviewDTO.initialRisks(),
+            reviewDTO.complexityDescription()
         );
-    }
+        }
 
     /**
      * Reject a phase transition.
@@ -117,6 +118,7 @@ public class PhaseApprovalController {
      * Returns: List<ApprovalResponseDTO> of all PENDING requests across all projects
      */
     @GetMapping("/api/approvals/queue")
+    @PreAuthorize("hasRole('DEPARTMENT_LEADER')")
     public List<ApprovalResponseDTO> getPendingApprovals() {
         System.out.println("TRACE approvals queue controller invoked");
         return phaseApprovalService.getPendingRequests();

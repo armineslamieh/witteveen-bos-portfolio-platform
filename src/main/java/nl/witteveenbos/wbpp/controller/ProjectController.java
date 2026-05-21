@@ -2,14 +2,12 @@ package nl.witteveenbos.wbpp.controller;
 
 
 import lombok.AllArgsConstructor;
-import nl.witteveenbos.wbpp.dto.request.ProjectMemberRoleRequestDTO;
-import nl.witteveenbos.wbpp.dto.request.MilestoneRequestDTO;
-import nl.witteveenbos.wbpp.dto.request.MilestoneTaskRequestDTO;
+import nl.witteveenbos.wbpp.dto.request.*;
 import nl.witteveenbos.wbpp.service.ProjectService;
-import nl.witteveenbos.wbpp.dto.request.ProjectRequestDTO;
 import nl.witteveenbos.wbpp.dto.response.MilestoneResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.MilestoneTaskResponseDTO;
-import nl.witteveenbos.wbpp.dto.response.ProjectResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.ProjectDocumentResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.ProjectApprovedResponseDTO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,18 +29,60 @@ public class ProjectController {
     private final ProjectService projectService;
 
     @GetMapping
-    public List<ProjectResponseDTO> getProjects() {
+    public List<ProjectApprovedResponseDTO> getProjects() {
         return projectService.getAllProjects();
     }
 
     @GetMapping("/{projectId}")
-    public ProjectResponseDTO getProject(@PathVariable Long projectId) {
+    public ProjectApprovedResponseDTO getProject(@PathVariable Long projectId) {
         return projectService.getProjectById(projectId);
     }
 
     @PostMapping
-    public ProjectResponseDTO createProject(@RequestBody ProjectRequestDTO projectRequestDTO) {
+    public ProjectApprovedResponseDTO createProject(@RequestBody ProjectApprovedRequestDTO projectRequestDTO) {
         return projectService.createProject(projectRequestDTO);
+    }
+
+    @PostMapping("/request")
+    public ProjectApprovedResponseDTO createProjectRequest(@Valid @RequestBody ProjectCreateRequestDTO projectCreateRequestDTO) {
+        return projectService.createProjectRequest(projectCreateRequestDTO);
+    }
+
+    @PutMapping("/{projectId}/creation-details")
+    @PreAuthorize("isAuthenticated()")
+    public ProjectApprovedResponseDTO updateProjectCreationDetails(
+            @PathVariable Long projectId,
+            @Valid @RequestBody ProjectCreationWorkspaceRequestDTO requestDTO) {
+        return projectService.updateProjectCreationDetails(projectId, requestDTO);
+    }
+
+    @GetMapping("/{projectId}/documents")
+    @PreAuthorize("isAuthenticated()")
+    public java.util.List<ProjectDocumentResponseDTO> getProjectDocuments(@PathVariable Long projectId) {
+        return projectService.getProjectDocuments(projectId);
+    }
+
+    @PostMapping("/{projectId}/documents")
+    @PreAuthorize("isAuthenticated()")
+    public ProjectDocumentResponseDTO addProjectDocument(
+            @PathVariable Long projectId,
+            @Valid @RequestBody ProjectDocumentRequestDTO requestDTO) {
+        return projectService.addProjectDocument(projectId, requestDTO);
+    }
+
+    @PutMapping("/{projectId}/approve")
+    public ProjectApprovedResponseDTO approveProject(@PathVariable Long projectId) {
+        return projectService.approveProject(projectId);
+    }
+
+    @PutMapping("/{projectId}/reject")
+    public ProjectApprovedResponseDTO rejectProject(@PathVariable Long projectId) {
+        return projectService.rejectProject(projectId);
+    }
+
+    @GetMapping("/pending")
+    public List<ProjectApprovedResponseDTO> getPendingProjects() {
+        return projectService.getPendingProjects();
     }
 
     @GetMapping("/{projectId}/milestones")
@@ -61,7 +101,7 @@ public class ProjectController {
 
     @PutMapping("/{projectId}/members/{userId}/role")
     @PreAuthorize("isAuthenticated()")
-    public ProjectResponseDTO updateMemberRole(
+    public ProjectApprovedResponseDTO updateMemberRole(
             @PathVariable Long projectId,
             @PathVariable Long userId,
             @Valid @RequestBody ProjectMemberRoleRequestDTO requestDTO) {

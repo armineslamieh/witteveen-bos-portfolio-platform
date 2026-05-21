@@ -2,10 +2,11 @@ package nl.witteveenbos.wbpp.domain;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.JdbcTypeCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import nl.witteveenbos.wbpp.util.ProjectCodeGenerator;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -14,9 +15,12 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@NoArgsConstructor
 @Table(name = "projects")
 public class Project {
+
+    // Explicit no-args constructor to satisfy IDE parser (Lombok may not be available in editor)
+    public Project() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,12 +44,14 @@ public class Project {
     private String complexityDescription;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "complexity_rating", length = 20)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "complexity_rating", columnDefinition = "complexity_rating")
     private ComplexityRating complexityRating;
 
     @Enumerated(EnumType.STRING)
     @NotNull
-    @Column(nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(nullable = false, columnDefinition = "phase_type")
     private Phase phase = Phase.NEW_REQUEST;
 
     @Column(name = "is_complex", nullable = false)
@@ -83,7 +89,8 @@ public class Project {
     private List<Milestone> milestones = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "project_status", nullable = false, length = 20)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "project_status", nullable = false, columnDefinition = "project_status_type", length = 20)
     private ProjectStatus status = ProjectStatus.ON_TRACK;
 
     @Column(precision = 14, scale = 2)
@@ -96,6 +103,11 @@ public class Project {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "closed_by_id")
     private User closedBy;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "request_status", nullable = false, columnDefinition = "request_status_type")
+    private RequestStatus requestStatus = RequestStatus.PENDING;
 
 
     // ── Auto-generation ────────────────────────────────────

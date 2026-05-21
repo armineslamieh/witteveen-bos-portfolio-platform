@@ -39,7 +39,7 @@ CREATE TABLE projects
     short_name             VARCHAR(50),
     description            VARCHAR(500),
     complexity_description VARCHAR(500),
-    complexity_rating      VARCHAR(20),
+    complexity_rating      complexity_rating,
     is_complex             BOOLEAN             NOT NULL DEFAULT FALSE,
     phase                  phase_type          NOT NULL DEFAULT 'NEW_REQUEST',
     project_status         project_status_type NOT NULL DEFAULT 'ON_TRACK',
@@ -48,7 +48,8 @@ CREATE TABLE projects
     lead_user_id           BIGINT              REFERENCES users (id),
     closed_by_id           BIGINT              REFERENCES users (id),
     budget                 NUMERIC(14, 2),
-    budget_spent           NUMERIC(14, 2)      NOT NULL DEFAULT 0
+    budget_spent           NUMERIC(14, 2)      NOT NULL DEFAULT 0,
+    request_status         request_status_type NOT NULL DEFAULT 'PENDING'
 );
 
 -- ------------------------------------------------------------
@@ -142,6 +143,24 @@ CREATE TABLE update_logs
     author_id  BIGINT    REFERENCES users (id),
     content    TEXT      NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- ------------------------------------------------------------
+-- Notifications
+-- Per-user inbox for project activity
+-- ------------------------------------------------------------
+CREATE TABLE notifications
+(
+    id           BIGSERIAL          PRIMARY KEY,
+    recipient_id BIGINT             NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    actor_id     BIGINT             REFERENCES users (id) ON DELETE SET NULL,
+    project_id   BIGINT             NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    type         notification_type  NOT NULL,
+    entity_type  VARCHAR(50),
+    entity_id    BIGINT,
+    message      TEXT               NOT NULL,
+    read         BOOLEAN            NOT NULL DEFAULT FALSE,
+    created_at   TIMESTAMP          NOT NULL DEFAULT NOW()
 );
 
 -- ------------------------------------------------------------
@@ -245,6 +264,16 @@ CREATE INDEX idx_tasks_assignee          ON project_tasks (assignee_id);
 -- Update logs
 CREATE INDEX idx_logs_project            ON update_logs (project_id);
 CREATE INDEX idx_logs_created_at         ON update_logs (created_at DESC);
+
+-- Notifications
+CREATE INDEX idx_notifications_recipient      ON notifications (recipient_id);
+CREATE INDEX idx_notifications_recipient_read ON notifications (recipient_id, read);
+CREATE INDEX idx_notifications_project        ON notifications (project_id);
+CREATE INDEX idx_notifications_created_at     ON notifications (created_at DESC);
+CREATE INDEX idx_notifications_type           ON notifications (type);
+CREATE INDEX idx_notifications_recipient_unread
+    ON notifications (recipient_id, read)
+    WHERE read = FALSE;
 
 -- Lessons
 CREATE INDEX idx_lessons_project         ON lessons (project_id);

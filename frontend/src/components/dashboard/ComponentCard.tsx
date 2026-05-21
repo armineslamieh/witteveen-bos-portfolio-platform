@@ -1,5 +1,3 @@
-import { useNavigate } from 'react-router-dom';
-
 export type ProjectPhase = "New" | "Proposal" | "Execution" | "Evaluation";
 
 export type ProjectComplexity = "Complex" | "Non-complex";
@@ -11,10 +9,8 @@ export type ProjectCardProps = {
     complexity: ProjectComplexity;
     client: string;
     countryFlag: string;
-    countryEmoji?: string;
     country: string;
     lead: string;
-    projectId?: string;
     hasPendingApproval?: boolean;
 };
 
@@ -25,6 +21,13 @@ const phaseBadgeStyles: Record<ProjectPhase, string> = {
     Evaluation: "bg-[#f59e0b] text-white",
 };
 
+const compactCountryLabelMap: Record<string, string> = {
+    'United Kingdom': 'UK',
+    'United Arab Emirates': 'UAE',
+}
+
+const compactCountryLabel = (country: string) => compactCountryLabelMap[country] ?? country
+
 export default function ComponentCard({
                                           code,
                                           name,
@@ -32,24 +35,13 @@ export default function ComponentCard({
                                           complexity,
                                           client,
                                           countryFlag,
-                                          countryEmoji,
                                           country,
                                           lead,
-                                          projectId,
                                           hasPendingApproval,
                                       }: ProjectCardProps) {
-    const navigate = useNavigate();
-
-    const handleClick = () => {
-        if (projectId) {
-            navigate(`/projects/${projectId}`);
-        }
-    };
-
     return (
         <article 
-            onClick={handleClick}
-            className="w-full max-w-[380px] rounded-2xl border border-[#e5e4e7] bg-white p-5 text-left shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)] cursor-pointer hover:shadow-lg transition-shadow"
+            className="w-full max-w-[380px] rounded-2xl border border-[#e5e4e7] bg-white p-5 text-left shadow-[0_10px_15px_-3px_rgba(0,0,0,0.10),0_4px_6px_-2px_rgba(0,0,0,0.05)]"
         >
             <div className="mb-4 flex items-start justify-between gap-4">
                 <div>
@@ -89,14 +81,11 @@ export default function ComponentCard({
                         Country:
                     </span>
 
-                    <span className="font-medium text-[#08060d] flex items-center gap-2">
+                    <span className="font-medium text-[#08060d] flex min-w-0 items-center gap-2">
                         {countryFlag ? (
                             <img src={countryFlag} alt={country} className="h-4 w-6 object-cover" />
                         ) : null}
-                        {countryEmoji ? (
-                            <span className="text-sm">{countryEmoji}</span>
-                        ) : null}
-                        <span>{country}</span>
+                        <span className="min-w-0 truncate">{compactCountryLabel(country)}</span>
                     </span>
                 </div>
 

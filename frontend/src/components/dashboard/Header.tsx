@@ -3,6 +3,7 @@ import { Bell, UserRound, LogOut } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import witteveenLogo from '../../assets/witteveen-logo.svg'
 import { useAuthStore } from '../../store/authStore'
+import { useUnreadNotificationCount } from '../../hooks/useNotifications'
 
 type HeaderProps = {
     title: string
@@ -11,6 +12,7 @@ type HeaderProps = {
 const Header = ({ title }: HeaderProps) => {
     const navigate = useNavigate()
     const { user, logout } = useAuthStore()
+    const { data: unreadCount = 0 } = useUnreadNotificationCount()
 
     const handleLogout = () => {
         logout()
@@ -36,8 +38,18 @@ const Header = ({ title }: HeaderProps) => {
                     <span className="text-2xl font-semibold text-[#1f2933]">{title}</span>
                 </div>
                 <div className="ml-auto flex items-center gap-6">
-                    <button type="button" className="cursor-pointer text-[#1f2933] hover:opacity-75" aria-label="Notifications">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/notifications')}
+                        className="relative cursor-pointer text-[#1f2933] hover:opacity-75"
+                        aria-label="Notifications"
+                    >
                         <Bell size={18} />
+                        {unreadCount > 0 && (
+                            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+                                {unreadCount > 99 ? '99+' : unreadCount}
+                            </span>
+                        )}
                     </button>
                     {user && (
                         <div className="flex items-center gap-4 border-l border-[#e5e4e7] pl-6">
