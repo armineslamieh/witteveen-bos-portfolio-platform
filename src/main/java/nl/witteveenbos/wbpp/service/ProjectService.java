@@ -5,6 +5,7 @@ import nl.witteveenbos.wbpp.dto.request.*;
 import nl.witteveenbos.wbpp.dto.response.ProjectApprovedResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.MilestoneResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.MilestoneTaskResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.ProjectDocumentResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectRiskResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectTaskResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.UpdateLogResponseDTO;
@@ -17,6 +18,7 @@ import nl.witteveenbos.wbpp.mapper.UpdateLogMapper;
 import nl.witteveenbos.wbpp.repository.ClientRepository;
 import nl.witteveenbos.wbpp.repository.MilestoneRepository;
 import nl.witteveenbos.wbpp.repository.MilestoneTaskRepository;
+import nl.witteveenbos.wbpp.repository.ProjectDocumentRepository;
 import nl.witteveenbos.wbpp.repository.ProjectRepository;
 import nl.witteveenbos.wbpp.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -36,15 +38,17 @@ public class ProjectService {
     private final ClientRepository clientRepository;
     private final MilestoneRepository milestoneRepository;
     private final MilestoneTaskRepository milestoneTaskRepository;
+    private final ProjectDocumentRepository projectDocumentRepository;
     private final NotificationService notificationService;
 
 
-    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, MilestoneRepository milestoneRepository, MilestoneTaskRepository milestoneTaskRepository, NotificationService notificationService) {
+    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository, ClientRepository clientRepository, MilestoneRepository milestoneRepository, MilestoneTaskRepository milestoneTaskRepository, ProjectDocumentRepository projectDocumentRepository, NotificationService notificationService) {
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.clientRepository = clientRepository;
         this.milestoneRepository = milestoneRepository;
         this.milestoneTaskRepository = milestoneTaskRepository;
+        this.projectDocumentRepository = projectDocumentRepository;
         this.notificationService = notificationService;
     }
 
@@ -103,6 +107,80 @@ public class ProjectService {
     public List<ProjectApprovedResponseDTO> getPendingProjects() {
         return projectRepository.findByRequestStatus(RequestStatus.PENDING)
                 .stream().map(ProjectMapper::toDTO).toList();
+    }
+
+    @Transactional
+    public ProjectApprovedResponseDTO updateProjectCreationDetails(Long projectId, ProjectCreationWorkspaceRequestDTO requestDTO) {
+        Project project = findProjectById(projectId);
+        if (project.getPhase() != Phase.NEW_REQUEST) {
+            throw new AccessDeniedException("Project creation details can only be edited during the new request phase");
+        }
+
+        // Allow edit if current user is project lead, a project member, or has a manager/leader role
+        User currentUser = getCurrentUser();
+        boolean isLead = project.getLead() != null && project.getLead().getId().equals(currentUser.getId());
+        boolean isMember = findProjectMember(project, currentUser.getId()) != null;
+        boolean hasManagerRole = currentUser.getRole() == UserRole.PROJECT_MANAGER || currentUser.getRole() == UserRole.PROJECT_LEADER || currentUser.getRole() == UserRole.DEPARTMENT_LEADER;
+
+        if (!(isLead || isMember || hasManagerRole)) {
+            throw new AccessDeniedException("Only project lead, members or managers can edit creation details");
+        }
+
+        project.setName(requestDTO.name());
+        project.setShortName(requestDTO.shortName());
+        project.setCountry(requestDTO.country());
+
+        Client client = project.getClient();
+        if (client == null) {
+            throw new RuntimeException("Client not found for project");
+        }
+
+        client.setName(requestDTO.clientName());
+        client.setEmail(requestDTO.clientEmail());
+        client.setPhone(requestDTO.clientPhone());
+        clientRepository.save(client);
+
+        Project saved = projectRepository.save(project);
+        return ProjectMapper.toDTO(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProjectDocumentResponseDTO> getProjectDocuments(Long projectId) {
+        findProjectById(projectId);
+        return projectDocumentRepository.findByProjectIdOrderByIdDesc(projectId).stream()
+                .map(document -> new ProjectDocumentResponseDTO(document.getId(), document.getFileName(), document.getUrl()))
+                .toList();
+    }
+
+    @Transactional
+    public ProjectDocumentResponseDTO addProjectDocument(Long projectId, ProjectDocumentRequestDTO requestDTO) {
+        Project project = findProjectById(projectId);
+        if (project.getPhase() != Phase.NEW_REQUEST) {
+            throw new AccessDeniedException("Reference URLs can only be added during the new request phase");
+        }
+
+        // Allow add if current user is project lead, a project member, or has a manager/leader role
+        User currentUser = getCurrentUser();
+        boolean isLead = project.getLead() != null && project.getLead().getId().equals(currentUser.getId());
+        boolean isMember = findProjectMember(project, currentUser.getId()) != null;
+        boolean hasManagerRole = currentUser.getRole() == UserRole.PROJECT_MANAGER || currentUser.getRole() == UserRole.PROJECT_LEADER || currentUser.getRole() == UserRole.DEPARTMENT_LEADER;
+
+        if (!(isLead || isMember || hasManagerRole)) {
+            throw new AccessDeniedException("Only project lead, members or managers can add reference URLs");
+        }
+
+        if (requestDTO.url() == null || requestDTO.url().isBlank()) {
+            throw new RuntimeException("URL is required");
+        }
+
+        ProjectDocument document = new ProjectDocument();
+        document.setProject(project);
+        document.setFileName(requestDTO.fileName() == null || requestDTO.fileName().isBlank() ? "Reference URL" : requestDTO.fileName());
+        document.setUrl(requestDTO.url().trim());
+        document.setUploadedBy(getCurrentUser());
+
+        ProjectDocument saved = projectDocumentRepository.save(document);
+        return new ProjectDocumentResponseDTO(saved.getId(), saved.getFileName(), saved.getUrl());
     }
 
 
@@ -579,7 +657,7 @@ public class ProjectService {
             throw new AccessDeniedException("Only project members can manage this project");
         }
 
-        Set<String> allowedRoles = Set.of(UserRole.PROJECT_LEADER.name(), UserRole.DEPARTMENT_LEADER.name());
+        Set<String> allowedRoles = Set.of(UserRole.PROJECT_LEADER.name(), UserRole.DEPARTMENT_LEADER.name(), UserRole.PROJECT_MANAGER.name());
         if (!allowedRoles.contains(membership.getMemberRole())) {
             throw new AccessDeniedException("Only the project leader or department leader can manage milestones and tasks");
         }

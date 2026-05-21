@@ -21,18 +21,21 @@ import type {
   RequestApprovalPayload,
 } from '../types/approval';
 import { toast } from 'sonner';
+import { useAuthStore } from '../store/authStore';
 
 /**
  * Fetch all pending approval requests
  * Refetches every 30 seconds for real-time updates
  */
 export const usePendingApprovals = (enabled = true) => {
+  const canViewQueue = useAuthStore((state) => state.user?.role === 'DEPARTMENT_LEADER' && state.isAuthenticated());
+
   return useQuery({
     queryKey: ['approvals', 'pending'],
     queryFn: getPendingApprovals,
     refetchInterval: 30 * 1000, // 30s
     staleTime: 10 * 1000, // 10s
-    enabled,
+    enabled: enabled && canViewQueue,
   });
 };
 

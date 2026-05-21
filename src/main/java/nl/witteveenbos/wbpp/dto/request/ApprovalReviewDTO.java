@@ -31,6 +31,7 @@ import java.util.List;
  */
 public record ApprovalReviewDTO(
         String comment,
-        List<RiskDTO> initialRisks
+        List<RiskDTO> initialRisks,
+        String complexityDescription
 ) {
 }

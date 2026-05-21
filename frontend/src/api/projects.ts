@@ -12,6 +12,8 @@ type ProjectApiResponse = {
   description?: string;
   clientName: string;
   clientId: number;
+  clientEmail?: string;
+  clientPhone?: string;
   leadName: string;
   leadUserId: number;
   phase: 'NEW_REQUEST' | 'PROPOSAL' | 'EXECUTION' | 'EVALUATION' | 'DONE';
@@ -37,8 +39,12 @@ export interface Project {
   id: number;
   name: string;
   code: string;
+  shortName: string;
   description: string;
   client: string;
+  clientId: number;
+  clientEmail: string;
+  clientPhone: string;
   country: string;
   lead: string;
   leadUserId: number;
@@ -49,13 +55,37 @@ export interface Project {
   members: ProjectMember[];
 }
 
+export interface ProjectCreationWorkspacePayload {
+  name: string;
+  shortName: string;
+  country: string;
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+}
+
+export interface ProjectDocument {
+  id: number;
+  fileName: string;
+  url: string;
+}
+
+export interface ProjectDocumentPayload {
+  fileName: string;
+  url: string;
+}
+
 const mapProject = (project: ProjectApiResponse): Project => {
   return {
     id: project.id,
     name: project.name,
     code: String(project.code),
+    shortName: project.shortName ?? '',
     description: project.description ?? '',
     client: project.clientName,
+    clientId: project.clientId,
+    clientEmail: project.clientEmail ?? '',
+    clientPhone: project.clientPhone ?? '',
     country: project.country,
     lead: project.leadName,
     leadUserId: project.leadUserId,
@@ -67,14 +97,35 @@ const mapProject = (project: ProjectApiResponse): Project => {
   };
 };
 
-export const getProject = (projectId: number): Promise<Project> => {
-  return client
-    .get<ProjectApiResponse>(`/api/projects/${projectId}`)
-    .then((res) => mapProject(res.data));
-};
-
 export const getAllProjects = (): Promise<Project[]> => {
   return client
     .get<ProjectApiResponse[]>('/api/projects')
     .then((res) => res.data.map(mapProject));
+};
+
+export const updateProjectCreationDetails = async (
+  projectId: number,
+  payload: ProjectCreationWorkspacePayload
+): Promise<Project> => {
+  const response = await client.put<ProjectApiResponse>(
+    `/api/projects/${projectId}/creation-details`,
+    payload
+  );
+  return mapProject(response.data);
+};
+
+export const getProjectDocuments = async (projectId: number): Promise<ProjectDocument[]> => {
+  const response = await client.get<ProjectDocument[]>(`/api/projects/${projectId}/documents`);
+  return response.data;
+};
+
+export const addProjectDocument = async (
+  projectId: number,
+  payload: ProjectDocumentPayload
+): Promise<ProjectDocument> => {
+  const response = await client.post<ProjectDocument>(
+    `/api/projects/${projectId}/documents`,
+    payload
+  );
+  return response.data;
 };

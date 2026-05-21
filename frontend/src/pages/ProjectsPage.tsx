@@ -21,8 +21,9 @@ type DashboardProject = {
     complexity: 'Complex' | 'Non-complex'
 }
 
+// Do not include NEW_REQUEST projects on the dashboard
 const phaseDisplayMap: Record<string, DashboardProject['phase'] | null> = {
-    NEW_REQUEST: 'New',
+    NEW_REQUEST: null,
     PROPOSAL: 'Proposal',
     EXECUTION: 'Execution',
     EVALUATION: 'Evaluation',
@@ -149,7 +150,6 @@ export default function ProjectsPage() {
                                     countryFlag={getFlagSrc(project.country)}
                                     country={project.country}
                                     lead={project.projectLead}
-                                    projectId={String(project.id)}
                                 />
                             )
                         })}

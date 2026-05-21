@@ -1,20 +1,24 @@
-import { ArrowRight, Link as LinkIcon, MapPin, Users, Pencil } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Link as LinkIcon, Pencil, Plus, Save } from 'lucide-react';
+import Select from 'react-select';
+import { COUNTRY_OPTIONS } from '../../constants/countries';
+import { getFlagSrc } from '../../constants/flags';
 import type { Project } from '../../api/projects';
+import {
+  useAddProjectDocument,
+  useProjectDocuments,
+  useUpdateProjectCreationDetails,
+} from '../../hooks/useProjects';
+
 
 type Props = {
   project: Project;
   onRequestProposal?: () => void;
   isProjectLeader?: boolean;
+  onProjectUpdated?: (project: Project) => void;
 };
 
-const phaseSteps = ['NEW_REQUEST', 'PROPOSAL', 'EXECUTION', 'EVALUATION'] as const;
 
-const phaseLabels: Record<(typeof phaseSteps)[number], string> = {
-  NEW_REQUEST: 'New Request',
-  PROPOSAL: 'Proposal',
-  EXECUTION: 'Execution',
-  EVALUATION: 'Evaluation',
-};
 
 function SectionCard({
   title,
@@ -45,32 +49,97 @@ function FieldRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function NewProjectWorkspace({ project, onRequestProposal, isProjectLeader }: Props) {
-  const currentStepIndex = phaseSteps.indexOf('NEW_REQUEST');
+export default function NewProjectWorkspace({ project, onRequestProposal, isProjectLeader, onProjectUpdated }: Props) {
+  const [name, setName] = useState(project.name ?? '');
+  const [shortName, setShortName] = useState(project.shortName ?? '');
+  const [country, setCountry] = useState(project.country ?? '');
+  const [clientName, setClientName] = useState(project.client ?? '');
+  const [clientEmail, setClientEmail] = useState(project.clientEmail ?? '');
+  const [clientPhone, setClientPhone] = useState(project.clientPhone ?? '');
+  const [docLabel, setDocLabel] = useState('');
+  const [docUrl, setDocUrl] = useState('');
+
+  const { data: documents = [] } = useProjectDocuments(project.id);
+  const updateDetailsMutation = useUpdateProjectCreationDetails(project.id);
+  const addDocumentMutation = useAddProjectDocument(project.id);
+
+  useEffect(() => {
+    setName(project.name);
+    setShortName(project.shortName ?? '');
+    setCountry(project.country);
+    setClientName(project.client ?? '');
+    setClientEmail(project.clientEmail ?? '');
+    setClientPhone(project.clientPhone ?? '');
+  }, [project]);
+
+  const canRequestProposal = Boolean(isProjectLeader && onRequestProposal);
+
+  const handleSaveDetails = () => {
+    updateDetailsMutation.mutate(
+      {
+        name,
+        shortName,
+        country,
+        clientName,
+        clientEmail,
+        clientPhone,
+      },
+      {
+        onSuccess: (updated) => {
+          // update local UI with server-returned values
+          setName(updated.name);
+          setShortName(updated.shortName ?? '');
+          setCountry(updated.country ?? '');
+          setClientName(updated.client ?? '');
+          setClientEmail(updated.clientEmail ?? '');
+          setClientPhone(updated.clientPhone ?? '');
+          onProjectUpdated?.(updated);
+        },
+      }
+    );
+  };
+
+  const handleAddDocument = () => {
+    if (!docUrl.trim()) return;
+
+    // normalize URL to include protocol so links are clickable
+    const normalized = docUrl.trim().startsWith('http') ? docUrl.trim() : `https://${docUrl.trim()}`;
+
+    addDocumentMutation.mutate(
+      {
+        fileName: docLabel.trim() || 'Reference URL',
+        url: normalized,
+      },
+      {
+        onSuccess: () => {
+          setDocLabel('');
+          setDocUrl('');
+        },
+      }
+    );
+  };
 
   return (
     <section className="space-y-5 rounded-3xl border border-[#e5e4e7] bg-[#fbfaf7] p-5 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.08),0_4px_6px_-2px_rgba(0,0,0,0.04)]">
       <div className="flex flex-col gap-5 rounded-3xl bg-white p-5 shadow-sm lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">
-            <span>#{project.code}</span>
-            <span>•</span>
-            <span>{project.client}</span>
-            <span>•</span>
-            <span>{project.lead}</span>
-            <span>•</span>
-            <span>{project.complexity ? 'Complex' : 'Standard'}</span>
-          </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">
+              <span>#{project.code}</span>
+              <span>•</span>
+              <span>{project.client}</span>
+              <span>•</span>
+              <span>{project.lead}</span>
+            </div>
           <div>
             <p className="text-sm font-semibold uppercase tracking-[1.54px] text-[#3B4A57]">Phase 1</p>
             <h2 className="mt-1 text-3xl font-semibold text-[#1f2933]">{project.name}</h2>
             <p className="mt-2 max-w-3xl text-sm text-[#3B4A57]">
-              This project exists as a first-phase request. Review the submitted details below, then request movement to proposal when the team is ready.
+              Edit the project basics, add reference URLs, and keep the client data current before requesting the proposal phase.
             </p>
           </div>
         </div>
 
-        {isProjectLeader && onRequestProposal ? (
+        {canRequestProposal ? (
           <button
             type="button"
             onClick={onRequestProposal}
@@ -81,89 +150,188 @@ export default function NewProjectWorkspace({ project, onRequestProposal, isProj
         ) : null}
       </div>
 
-      <div className="grid gap-3 rounded-2xl bg-white p-4 md:grid-cols-4">
-        {phaseSteps.map((step, index) => (
-          <div
-            key={step}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2 ${index === currentStepIndex ? 'bg-[#eef4f8]' : 'bg-[#f4f3ec]'}`}
-          >
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${index === currentStepIndex ? 'bg-[#1D6A8B] text-white' : 'bg-white text-[#8390a3]'}`}
-            >
-              {index + 1}
-            </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">{phaseLabels[step]}</p>
-              <p className="text-sm font-semibold text-[#1f2933]">{index === currentStepIndex ? 'Active' : 'Locked'}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap gap-2 border-b border-[#e5e4e7] pb-3 text-sm font-semibold text-[#3B4A57]">
-        {phaseSteps.map((step, index) => (
-          <span
-            key={step}
-            className={`rounded-t-xl px-3 py-2 ${index === currentStepIndex ? 'border border-b-0 border-[#e5e4e7] bg-white text-[#1D6A8B]' : 'bg-transparent text-[#8390a3]'}`}
-          >
-            {phaseLabels[step]}
-          </span>
-        ))}
-      </div>
+      {/* Phase badges and tabs removed as per UX simplification request */}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <SectionCard title="Project Basics" action={<span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8390a3]"><Pencil size={13} /> Review</span>}>
+        <SectionCard
+          title="Project Basics"
+          action={
+            <button
+              type="button"
+              onClick={handleSaveDetails}
+              disabled={updateDetailsMutation.isPending}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#d7e3ec] px-3 py-2 text-xs font-semibold text-[#1D6A8B] hover:bg-[#eef4f8] disabled:opacity-60"
+            >
+              <Save size={13} /> Save
+            </button>
+          }
+        >
           <div className="space-y-3">
             <FieldRow label="Code" value={`#${project.code}`} />
-            <FieldRow label="Name" value={project.name} />
-            <FieldRow label="Type" value={project.complexity ? 'Complex' : 'Standard'} />
-            <FieldRow label="Country" value={project.country || 'Not set'} />
-            <FieldRow label="Lead" value={project.lead} />
+            <label className="block">
+              <span className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Name</span>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="w-full rounded-xl border-2 border-[#e5e4e7] bg-[#f4f3ec] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Short name</span>
+              <input
+                value={shortName}
+                onChange={(event) => setShortName(event.target.value)}
+                className="w-full rounded-xl border-2 border-[#e5e4e7] bg-[#f4f3ec] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+              />
+            </label>
+            {/* complexity removed from request workspace per UX decision */}
+            <label className="block">
+              <span className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Country</span>
+              <Select
+                options={COUNTRY_OPTIONS}
+                getOptionValue={(option: any) => option.value}
+                value={COUNTRY_OPTIONS.find((option) => option.value === country) ?? null}
+                onChange={(option: any) => setCountry(option ? option.value : '')}
+                classNamePrefix="react-select"
+                formatOptionLabel={(option: any, { context }: any) => {
+                  const isValue = context === 'value';
+                  return (
+                    <div className={`flex items-center gap-2 ${isValue ? 'text-sm' : ''}`}>
+                      {option.iso && getFlagSrc(option.iso) ? (
+                        <img src={getFlagSrc(option.iso)} alt={option.label} className="h-4 w-6 object-cover" />
+                      ) : null}
+                      {option.emoji ? <span>{option.emoji}</span> : null}
+                      <span className="text-sm">{option.label}</span>
+                    </div>
+                  );
+                }}
+                styles={{
+                  control: (provided) => ({
+                    ...provided,
+                    borderRadius: 12,
+                    borderColor: '#e5e4e7',
+                    backgroundColor: '#f4f3ec',
+                    padding: '2px',
+                  }),
+                  singleValue: (provided) => ({ ...provided, color: '#1f2933' }),
+                  option: (provided, state) => ({
+                    ...provided,
+                    backgroundColor: state.isSelected ? '#f4f3ec' : provided.backgroundColor,
+                    color: '#1f2933',
+                  }),
+                }}
+                isSearchable
+                components={{
+                  DropdownIndicator: () => (
+                    <div className="pr-2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B4A57" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M6 9l6 6 6-6"></path>
+                      </svg>
+                    </div>
+                  ),
+                }}
+              />
+            </label>
+            <FieldRow label="Project leader" value={project.lead} />
           </div>
         </SectionCard>
 
         <SectionCard title="Reference URLs" action={<span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8390a3]"><LinkIcon size={13} /> Add URL</span>}>
           <div className="space-y-3">
-            <div className="rounded-xl border border-dashed border-[#d7e3ec] bg-[#fbfaf7] p-4 text-sm text-[#3B4A57]">
-              No reference links have been added yet.
-            </div>
-            <div className="rounded-xl bg-[#f4f3ec] px-4 py-3 text-sm text-[#3B4A57]">
-              Add permits, reports, or client references here before requesting proposal.
+            {documents.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#d7e3ec] bg-[#fbfaf7] p-4 text-sm text-[#3B4A57]">
+                No reference links have been added yet.
+              </div>
+            ) : (
+              documents.map((document) => (
+                <div key={document.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#f4f3ec] px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#1f2933]">{document.fileName}</p>
+                    <a href={document.url} target="_blank" rel="noreferrer" className="block truncate text-xs text-[#1D6A8B] hover:underline">
+                      {document.url}
+                    </a>
+                  </div>
+                </div>
+              ))
+            )}
+
+            <div className="rounded-xl border border-[#d7e3ec] bg-[#eef4f8] p-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <input
+                  value={docLabel}
+                  onChange={(event) => setDocLabel(event.target.value)}
+                  className="rounded-xl border-2 border-[#e5e4e7] bg-white px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+                  placeholder="Link label"
+                />
+                <input
+                  value={docUrl}
+                  onChange={(event) => setDocUrl(event.target.value)}
+                  className="rounded-xl border-2 border-[#e5e4e7] bg-white px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+                  placeholder="https://..."
+                />
+              </div>
+              <div className="mt-3 flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={handleAddDocument}
+                  disabled={addDocumentMutation.isPending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#1D6A8B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#15586f] disabled:opacity-60"
+                >
+                  <Plus size={15} /> Add
+                </button>
+              </div>
             </div>
           </div>
         </SectionCard>
 
-        <SectionCard title="Complexity Justification" action={<span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8390a3]"><Pencil size={13} /> Review</span>}>
-          {project.complexity ? (
-            <div className="space-y-3 text-sm text-[#3B4A57]">
-              <div className="rounded-xl bg-[#f4f3ec] px-4 py-3">
-                <p className="text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Rating</p>
-                <p className="mt-1 font-semibold text-[#1f2933]">{project.complexityRating ?? 'Not set'}</p>
-              </div>
-              <div className="rounded-xl bg-[#f4f3ec] px-4 py-3">
-                <p className="text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Justification</p>
-                <p className="mt-1 leading-6">{project.description || 'Complexity notes are not available yet.'}</p>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-xl bg-[#f4f3ec] px-4 py-3 text-sm text-[#3B4A57]">
-              This request is marked as standard. No complexity justification is required yet.
-            </div>
-          )}
-        </SectionCard>
+        {/* Complexity justification removed from New Request workspace */}
 
-        <SectionCard title="Client" action={<span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8390a3]"><Users size={13} /> Client</span>}>
+        <SectionCard
+          title="Client"
+          action={
+            <button
+              type="button"
+              onClick={handleSaveDetails}
+              disabled={updateDetailsMutation.isPending}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#d7e3ec] px-3 py-2 text-xs font-semibold text-[#1D6A8B] hover:bg-[#eef4f8] disabled:opacity-60"
+            >
+              <Pencil size={13} /> Save client
+            </button>
+          }
+        >
           <div className="space-y-3">
-            <FieldRow label="Client" value={project.client} />
-            <FieldRow label="Lead contact" value={project.lead} />
-            <FieldRow label="Members" value={`${project.members.length} assigned`} />
-            <FieldRow label="Location" value={project.country || 'Not set'} />
-            <div className="rounded-xl bg-[#eef4f8] px-4 py-3 text-sm text-[#3B4A57]">
-              <MapPin size={14} className="mr-2 inline-block text-[#1D6A8B]" />
-              The project is in its intake phase and can be advanced once all submitted details are confirmed.
-            </div>
+            <label className="block">
+              <span className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Name</span>
+              <input
+                value={clientName}
+                onChange={(event) => setClientName(event.target.value)}
+                className="w-full rounded-xl border-2 border-[#e5e4e7] bg-[#f4f3ec] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Email</span>
+              <input
+                value={clientEmail}
+                onChange={(event) => setClientEmail(event.target.value)}
+                className="w-full rounded-xl border-2 border-[#e5e4e7] bg-[#f4f3ec] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#8390a3]">Phone</span>
+              <input
+                value={clientPhone}
+                onChange={(event) => setClientPhone(event.target.value)}
+                className="w-full rounded-xl border-2 border-[#e5e4e7] bg-[#f4f3ec] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+              />
+            </label>
           </div>
         </SectionCard>
+      </div>
+
+      <div className="rounded-2xl bg-white px-5 py-4">
+        <p className="text-sm text-[#3B4A57]">
+          Save the request details before sending the project to proposal review.
+        </p>
       </div>
     </section>
   );

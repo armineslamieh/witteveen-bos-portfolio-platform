@@ -97,4 +97,21 @@ public class PhaseApprovalRequest {
     public boolean isRejected() {
         return status == ApprovalStatus.REJECTED;
     }
+
+    // Explicit getters/setters for phases to satisfy IDE/static analysis when Lombok isn't active
+    public Phase getFromPhase() {
+        return this.fromPhase;
+    }
+
+    public void setFromPhase(Phase fromPhase) {
+        this.fromPhase = fromPhase;
+    }
+
+    public Phase getToPhase() {
+        return this.toPhase;
+    }
+
+    public void setToPhase(Phase toPhase) {
+        this.toPhase = toPhase;
+    }
 }

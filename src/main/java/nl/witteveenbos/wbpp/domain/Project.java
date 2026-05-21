@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.annotations.JdbcTypeCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import nl.witteveenbos.wbpp.util.ProjectCodeGenerator;
 import org.hibernate.type.SqlTypes;
@@ -16,9 +15,12 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@NoArgsConstructor
 @Table(name = "projects")
 public class Project {
+
+    // Explicit no-args constructor to satisfy IDE parser (Lombok may not be available in editor)
+    public Project() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,7 +44,8 @@ public class Project {
     private String complexityDescription;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "complexity_rating", columnDefinition = "complexity_rating", length = 20)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "complexity_rating", columnDefinition = "complexity_rating")
     private ComplexityRating complexityRating;
 
     @Enumerated(EnumType.STRING)

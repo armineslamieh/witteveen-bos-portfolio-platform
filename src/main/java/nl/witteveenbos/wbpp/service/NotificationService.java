@@ -30,7 +30,6 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
-    private final ProjectRepository projectRepository;
     private final UpdateLogRepository updateLogRepository;
     private final MilestoneTaskRepository milestoneTaskRepository;
     private final MilestoneRepository milestoneRepository;
@@ -38,13 +37,11 @@ public class NotificationService {
     public NotificationService(
             NotificationRepository notificationRepository,
             UserRepository userRepository,
-            ProjectRepository projectRepository,
             UpdateLogRepository updateLogRepository,
             MilestoneTaskRepository milestoneTaskRepository,
             MilestoneRepository milestoneRepository) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
-        this.projectRepository = projectRepository;
         this.updateLogRepository = updateLogRepository;
         this.milestoneTaskRepository = milestoneTaskRepository;
         this.milestoneRepository = milestoneRepository;
