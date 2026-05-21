@@ -54,6 +54,13 @@ CREATE TYPE project_status_type AS ENUM (
     'DELAYED'
 );
 
+CREATE TYPE complexity_rating AS ENUM (
+    'LOW',
+    'MEDIUM',
+    'HIGH',
+    'VERY_HIGH'
+);
+
 CREATE TYPE request_status_type AS ENUM (
     'PENDING',
     'APPROVED',

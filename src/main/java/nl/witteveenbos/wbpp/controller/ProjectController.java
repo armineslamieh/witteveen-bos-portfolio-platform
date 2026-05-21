@@ -6,6 +6,7 @@ import nl.witteveenbos.wbpp.dto.request.*;
 import nl.witteveenbos.wbpp.service.ProjectService;
 import nl.witteveenbos.wbpp.dto.response.MilestoneResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.MilestoneTaskResponseDTO;
+import nl.witteveenbos.wbpp.dto.response.ProjectDocumentResponseDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectApprovedResponseDTO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +46,28 @@ public class ProjectController {
     @PostMapping("/request")
     public ProjectApprovedResponseDTO createProjectRequest(@Valid @RequestBody ProjectCreateRequestDTO projectCreateRequestDTO) {
         return projectService.createProjectRequest(projectCreateRequestDTO);
+    }
+
+    @PutMapping("/{projectId}/creation-details")
+    @PreAuthorize("isAuthenticated()")
+    public ProjectApprovedResponseDTO updateProjectCreationDetails(
+            @PathVariable Long projectId,
+            @Valid @RequestBody ProjectCreationWorkspaceRequestDTO requestDTO) {
+        return projectService.updateProjectCreationDetails(projectId, requestDTO);
+    }
+
+    @GetMapping("/{projectId}/documents")
+    @PreAuthorize("isAuthenticated()")
+    public java.util.List<ProjectDocumentResponseDTO> getProjectDocuments(@PathVariable Long projectId) {
+        return projectService.getProjectDocuments(projectId);
+    }
+
+    @PostMapping("/{projectId}/documents")
+    @PreAuthorize("isAuthenticated()")
+    public ProjectDocumentResponseDTO addProjectDocument(
+            @PathVariable Long projectId,
+            @Valid @RequestBody ProjectDocumentRequestDTO requestDTO) {
+        return projectService.addProjectDocument(projectId, requestDTO);
     }
 
     @PutMapping("/{projectId}/approve")

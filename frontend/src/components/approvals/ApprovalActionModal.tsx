@@ -8,6 +8,7 @@ import { X } from 'lucide-react';
 import type { ApprovalRequest, RiskInput } from '../../types/approval';
 import { InitialRiskForm } from './InitialRiskForm';
 import { useApproveRequest, useRejectRequest } from '../../hooks/useApprovals';
+import { useAuthStore } from '../../store/authStore';
 
 interface ApprovalActionModalProps {
   approval: ApprovalRequest | null;
@@ -22,6 +23,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
 }) => {
   const [comment, setComment] = useState('');
   const [risks, setRisks] = useState<RiskInput[]>([]);
+  const [complexityDescription, setComplexityDescription] = useState('');
   const [action, setAction] = useState<'approve' | 'reject' | null>(null);
   const riskFormRef = useRef<{ validate: () => boolean } | null>(null);
 
@@ -29,10 +31,18 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
   const rejectMutation = useRejectRequest();
   const isLoading = approveMutation.isPending || rejectMutation.isPending;
 
+  const currentRole = useAuthStore((s) => s.user?.role);
+
   const isProjectCreationApproval =
     approval?.fromPhase === 'NEW_REQUEST' && approval?.toPhase === 'PROPOSAL';
 
-  const isApproveCommentValid = comment.trim().length > 0 || !comment;
+  const isApproveValid = (() => {
+    // For approve: if project creation approval and risks indicate complex (>=3), complexityDescription is required
+    if (isProjectCreationApproval && action === 'approve' && risks.length >= 3) {
+      return complexityDescription.trim().length > 0;
+    }
+    return true;
+  })();
   const isRejectCommentValid = comment.trim().length > 0;
 
   const resetForm = () => {
@@ -67,14 +77,19 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
 
     if (!approval) return;
 
+    // Build payload: do not require a comment for approve (removed per UX); include complexityDescription when present
+    const payload: any = {
+      initialRisks: isProjectCreationApproval && risks.length > 0 ? risks : undefined,
+    };
+
+    if (isProjectCreationApproval && risks.length >= 3) {
+      payload.complexityDescription = complexityDescription.trim();
+    }
+
     approveMutation.mutate(
       {
         approvalId: approval.id,
-        payload: {
-          comment: comment || undefined,
-          initialRisks:
-            isProjectCreationApproval && risks.length > 0 ? risks : undefined,
-        },
+        payload,
       },
       {
         onSuccess: () => {
@@ -151,23 +166,20 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
           {showActionDetails && (
             <>
               {/* Comment textarea */}
-              <div>
-                <label className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#3B4A57]">
-                  {action === 'reject' ? 'Rejection Comment' : 'Comment'}{' '}
-                  {action === 'reject' && <span className="text-red-500">*</span>}
-                </label>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder={
-                    action === 'reject'
-                      ? 'Explain why you are rejecting this request...'
-                      : 'Optional comment...'
-                  }
-                  rows={4}
-                  className="w-full rounded-xl border-2 border-[#e5e4e7] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
-                />
-              </div>
+              {action === 'reject' && (
+                <div>
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#3B4A57]">
+                    Rejection Comment <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder={'Explain why you are rejecting this request...'}
+                    rows={4}
+                    className="w-full rounded-xl border-2 border-[#e5e4e7] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+                  />
+                </div>
+              )}
 
               {/* Initial risks form (only for project creation approvals) */}
               {isProjectCreationApproval && action === 'approve' && (
@@ -176,6 +188,22 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
                   risks={risks}
                   onChange={setRisks}
                 />
+              )}
+
+              {/* Complexity description: required when risks indicate complex */}
+              {isProjectCreationApproval && action === 'approve' && risks.length >= 3 && (
+                <div className="mt-4">
+                  <label className="mb-2 block text-[11px] font-bold uppercase tracking-[1.54px] text-[#3B4A57]">
+                    Complexity description <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    value={complexityDescription}
+                    onChange={(e) => setComplexityDescription(e.target.value)}
+                    placeholder={'Describe why this project is considered complex...'}
+                    rows={3}
+                    className="w-full rounded-xl border-2 border-[#e5e4e7] px-4 py-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#1D6A8B]"
+                  />
+                </div>
               )}
 
               {/* Error message */}
@@ -202,18 +230,24 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
             >
               Cancel
             </button>
-            <button
-              onClick={() => handleSelectAction('approve')}
-              className="rounded-xl bg-[#1D6A8B] px-4 py-2 font-semibold text-white hover:opacity-95"
-            >
-              Approve
-            </button>
-            <button
-              onClick={() => handleSelectAction('reject')}
-              className="rounded-xl bg-[#c62828] px-4 py-2 font-semibold text-white hover:opacity-95"
-            >
-              Reject
-            </button>
+            {currentRole === 'DEPARTMENT_LEADER' ? (
+              <>
+                <button
+                  onClick={() => handleSelectAction('approve')}
+                  className="rounded-xl bg-[#1D6A8B] px-4 py-2 font-semibold text-white hover:opacity-95"
+                >
+                  Approve
+                </button>
+                <button
+                  onClick={() => handleSelectAction('reject')}
+                  className="rounded-xl bg-[#c62828] px-4 py-2 font-semibold text-white hover:opacity-95"
+                >
+                  Reject
+                </button>
+              </>
+            ) : (
+              <div className="rounded-xl p-3 text-sm text-[#334155]">You are not authorized to act on this request.</div>
+            )}
           </div>
         ) : (
           <div className="flex items-center justify-between gap-3 border-t border-[#e5e4e7] p-6">
@@ -235,7 +269,7 @@ export const ApprovalActionModal: React.FC<ApprovalActionModalProps> = ({
               {action === 'approve' ? (
                 <button
                   onClick={handleApprove}
-                  disabled={isLoading || !isApproveCommentValid}
+                  disabled={isLoading || !isApproveValid}
                   className="flex items-center gap-2 rounded-xl bg-[#1D6A8B] px-4 py-2 font-semibold text-white hover:opacity-95 disabled:opacity-50"
                 >
                   {isLoading ? 'Loading' : 'Confirm Approve'}

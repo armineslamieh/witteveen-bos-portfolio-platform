@@ -8,13 +8,11 @@ import nl.witteveenbos.wbpp.dto.request.ProjectRiskRequestDTO;
 import nl.witteveenbos.wbpp.dto.response.ProjectRiskResponseDTO;
 import nl.witteveenbos.wbpp.mapper.ProjectRiskMapper;
 import nl.witteveenbos.wbpp.repository.ProjectRepository;
-import nl.witteveenbos.wbpp.repository.ProjectRiskRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 /**
  * Service for managing project risks.
@@ -24,17 +22,14 @@ import java.util.List;
 @Service
 public class ProjectRiskService {
 
-    private final ProjectRiskRepository projectRiskRepository;
     private final ProjectRepository projectRepository;
     private final ComplexityService complexityService;
     private final NotificationService notificationService;
 
     public ProjectRiskService(
-            ProjectRiskRepository projectRiskRepository,
             ProjectRepository projectRepository,
             ComplexityService complexityService,
             NotificationService notificationService) {
-        this.projectRiskRepository = projectRiskRepository;
         this.projectRepository = projectRepository;
         this.complexityService = complexityService;
         this.notificationService = notificationService;
