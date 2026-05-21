@@ -86,6 +86,10 @@ public class PhaseApprovalService {
 
         PhaseApprovalRequest saved = approvalRepository.save(approval);
 
+        // Mark the project as having a pending request (on hold)
+        project.setRequestStatus(RequestStatus.PENDING);
+        projectRepository.save(project);
+
         return toDTO(saved);
     }
 
@@ -100,11 +104,12 @@ public class PhaseApprovalService {
      * - If NR→Proposal and initialRisks provided: saves risks and recalculates complexity
      */
     @Transactional
-    public ApprovalResponseDTO approveTransition(
+        public ApprovalResponseDTO approveTransition(
             Long approvalId,
             Long reviewedByUserId,
             String comment,
-            List<RiskDTO> initialRisks) {
+            List<RiskDTO> initialRisks,
+            String complexityDescription) {
 
         PhaseApprovalRequest approval = approvalRepository.findById(approvalId)
                 .orElseThrow(() -> new RuntimeException("Approval not found"));
@@ -136,6 +141,18 @@ public class PhaseApprovalService {
 
             // After risks are saved, recalculate complexity
             complexityService.recalculate(approval.getProject().getId());
+
+            // Reload project to inspect updated complexity/rating set by complexityService
+            Project reloaded = projectRepository.findById(approval.getProject().getId())
+                    .orElseThrow(() -> new RuntimeException("Project not found after recalculation"));
+
+            if (reloaded.isComplex()) {
+                if (complexityDescription == null || complexityDescription.trim().isEmpty()) {
+                    throw new RuntimeException("Complexity description is required when project is classified as complex");
+                }
+                reloaded.setComplexityDescription(complexityDescription.trim());
+                projectRepository.save(reloaded);
+            }
         }
 
         // Mark as approved
@@ -146,6 +163,8 @@ public class PhaseApprovalService {
 
         // Advance the project phase
         Project project = approval.getProject();
+        // Clear the pending flag and mark as approved
+        project.setRequestStatus(RequestStatus.APPROVED);
         project.advancePhase();
         projectRepository.save(project);
 
@@ -202,7 +221,10 @@ public class PhaseApprovalService {
         approval.setComment(comment);
 
         // Note: project phase is NOT changed
-
+        // Mark project request as rejected
+        Project project = approval.getProject();
+        project.setRequestStatus(RequestStatus.REJECTED);
+        projectRepository.save(project);
         PhaseApprovalRequest saved = approvalRepository.save(approval);
 
         return toDTO(saved);

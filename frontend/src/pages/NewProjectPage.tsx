@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import FormInput from "../components/common/FormInput.tsx";
 import FormSelect from "../components/common/FormSelect.tsx";
 import FormButtons from "../components/common/FormButtons"
@@ -9,9 +8,13 @@ import { useClientOptions, useProjectLeaderOptions } from "../hooks/useLookups";
 import { COUNTRY_OPTIONS } from '../constants/countries'
 import Select from 'react-select'
 import { getFlagSrc } from '../constants/flags'
+import NewProjectWorkspace from '../components/projects/NewProjectWorkspace';
+import { requestPhaseApproval } from '../api/approvals';
+import { useAuthStore } from '../store/authStore';
+import type { Project } from '../api/projects';
 
 function App() {
-    const navigate = useNavigate()
+    const { user } = useAuthStore()
 
     const [projectName, setProjectName] = useState("")
     const [projectShortName, setProjectShortName] = useState("")
@@ -19,6 +22,7 @@ function App() {
     const [internalContact, setInternalContact] = useState("")
     const [client, setClient] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [createdProject, setCreatedProject] = useState<Project | null>(null)
 
     const {
         data: internalContacts = [],
@@ -68,7 +72,7 @@ function App() {
         try {
             const { data } = await apiClient.post("/api/projects/request", formData)
             console.log("request submitted", data)
-            navigate(`/projects/${data.id}`)
+            setCreatedProject(data)
 
         } catch (err) {
             console.log("error", err)
@@ -81,6 +85,26 @@ function App() {
         <>
             <Header title={"New Request"}/>
 
+            {createdProject ? (
+                <div className="mx-auto mt-10 mb-10 w-full max-w-7xl px-8">
+                    <div className="mb-6 rounded-2xl border border-[#e5e4e7] bg-white p-5 text-sm text-[#3B4A57] shadow-sm">
+                        Your project request has been created. Review the details below, then request proposal when you are ready.
+                    </div>
+                    <NewProjectWorkspace
+                        project={createdProject}
+                        isProjectLeader={user?.role === 'PROJECT_LEADER' || user?.role === 'PROJECT_MANAGER'}
+                        onProjectUpdated={setCreatedProject}
+                        onRequestProposal={async () => {
+                            try {
+                                await requestPhaseApproval(createdProject.id, { toPhase: 'PROPOSAL' });
+                                console.log('approval requested');
+                            } catch (err) {
+                                console.error('request approval failed', err);
+                            }
+                        }}
+                    />
+                </div>
+            ) : (
             <div className="w-full max-w-2/3 bg-white rounded-2xl shadow-md p-10 mx-auto mt-10 mb-10 flex flex-col gap-5">
 
                 <FormInput label={"project name"} value={projectName} onChange={setProjectName}
@@ -143,10 +167,10 @@ function App() {
                     </div>
 
                     <FormSelect
-                        label="internal contact"
+                        label="project leader"
                         value={internalContact}
                         onChange={setInternalContact}
-                        placeholder="Select Internal Contact"
+                        placeholder="Select Project Leader"
                         options={internalContactOptions}
                         required
                     />
@@ -155,10 +179,10 @@ function App() {
                 {internalContactOptions.length === 0 && (
                     <p className="text-xs text-[#3B4A57]">
                         {isContactsLoading
-                            ? "Loading internal contacts..."
+                            ? "Loading project leaders..."
                             : contactsError
-                                ? "Could not load internal contacts from backend."
-                                : "No internal contacts available."}
+                                ? "Could not load project leaders from backend."
+                                : "No project leaders available."}
                     </p>
                 )}
 
@@ -187,6 +211,7 @@ function App() {
                     cancelLabel={'Cancel'}
                 />
             </div>
+            )}
         </>
     )
 }

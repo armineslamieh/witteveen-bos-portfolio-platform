@@ -39,7 +39,7 @@ CREATE TABLE projects
     short_name             VARCHAR(50),
     description            VARCHAR(500),
     complexity_description VARCHAR(500),
-    complexity_rating      VARCHAR(20),
+    complexity_rating      complexity_rating,
     is_complex             BOOLEAN             NOT NULL DEFAULT FALSE,
     phase                  phase_type          NOT NULL DEFAULT 'NEW_REQUEST',
     project_status         project_status_type NOT NULL DEFAULT 'ON_TRACK',

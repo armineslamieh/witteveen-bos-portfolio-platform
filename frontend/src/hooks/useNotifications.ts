@@ -6,13 +6,17 @@ import {
   markNotificationRead,
 } from '../api/notifications';
 import type { NotificationRange } from '../types/notifications';
+import { useAuthStore } from '../store/authStore';
 
 export const useUnreadNotificationCount = () => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
+
   return useQuery({
     queryKey: ['notifications', 'unread-count'],
     queryFn: getUnreadNotificationCount,
     refetchInterval: 60_000,
     staleTime: 30_000,
+    enabled: isAuthenticated,
   });
 };
 
@@ -24,10 +28,13 @@ export const useNotifications = (params: {
   page?: number;
   size?: number;
 }) => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
+
   return useQuery({
     queryKey: ['notifications', params],
     queryFn: () => getNotifications(params),
     staleTime: 15_000,
+    enabled: isAuthenticated,
   });
 };
 

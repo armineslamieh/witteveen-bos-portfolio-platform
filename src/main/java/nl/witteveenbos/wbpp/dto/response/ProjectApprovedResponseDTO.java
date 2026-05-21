@@ -18,6 +18,8 @@ public record ProjectApprovedResponseDTO(
 
         String clientName,
         Long clientId,
+        String clientEmail,
+        String clientPhone,
 
         String leadName,
         Long leadUserId,

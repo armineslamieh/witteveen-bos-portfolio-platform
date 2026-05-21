@@ -28,7 +28,7 @@ export default function LoginPage() {
         event.preventDefault()
 
         if (!email || !password) {
-            setError('Please enter email and password.')
+            setError('Please enter username and password.')
             return
         }
 
@@ -65,10 +65,10 @@ export default function LoginPage() {
             <div className="w-full max-w-md bg-white rounded-2xl shadow-md p-10 mx-auto mt-10 mb-10 flex flex-col gap-5">
                 <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
                     <FormInput
-                        label={'email'}
+                        label={'username'}
                         value={email}
                         onChange={setEmail}
-                        placeholder={'you@example.com'}
+                        placeholder={'s.visser'}
                         required
                     />
                     <div className="flex flex-col gap-1">

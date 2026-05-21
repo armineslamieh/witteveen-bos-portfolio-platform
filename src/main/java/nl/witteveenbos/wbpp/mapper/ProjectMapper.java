@@ -17,6 +17,8 @@ public class ProjectMapper {
                 project.getShortName(), project.getDescription(),
                 project.getClient() != null ? project.getClient().getName() : null,
                 project.getClient() != null ? project.getClient().getId() : null,
+            project.getClient() != null ? project.getClient().getEmail() : null,
+            project.getClient() != null ? project.getClient().getPhone() : null,
                 project.getLead() != null ? project.getLead().getFullName() : null,
                 project.getLead() != null ? project.getLead().getId() : null,
                 project.getPhase(),
@@ -53,6 +55,6 @@ public class ProjectMapper {
 
     // we map bc we need role too
     private static MemberDTO mapMember(ProjectMember member) {
-        return new MemberDTO((member.getUser().getId()), member.getUser().getFullName(), member.getMemberRole());
+        return new MemberDTO(member.getUser().getId(), member.getUser().getFullName(), member.getMemberRole());
     }
 }
