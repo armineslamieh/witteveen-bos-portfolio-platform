@@ -38,12 +38,12 @@ public class PhaseApprovalRequest {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "from_phase", nullable = false, length = 20)
+    @Column(name = "from_phase", nullable = false, columnDefinition = "phase_type")
     private Phase fromPhase;
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "to_phase", nullable = false, length = 20)
+    @Column(name = "to_phase", nullable = false, columnDefinition = "phase_type")
     private Phase toPhase;
 
     @NotNull
